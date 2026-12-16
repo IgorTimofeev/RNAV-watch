@@ -1,10 +1,11 @@
 #include <rc.h>
 
 #include <Units.hpp>
+#include <EMAFilter.hpp>
+
+#include <esp_sleep.h>
 
 #include "Resources/Images.hpp"
-#include "utils/lowPassFilter.h"
-#include <esp_sleep.h>
 
 namespace pizda {
 	using namespace YOBA;
@@ -152,8 +153,8 @@ namespace pizda {
 
 		const auto isAHRSAligned = ahrs.getState() == AHRSState::aligned;
 
-		LowPassFilter::apply(speedKt, isAHRSAligned ? Units::convertSpeed(ahrs.getSpeedMps(), SpeedUnit::meterPerSecond, SpeedUnit::knot) : 0, LPFFactor);
-		LowPassFilter::apply(altitudeFt, isAHRSAligned ? Units::convertDistance(ahrs.getAltitudeM(), DistanceUnit::meter, DistanceUnit::foot) : 0, LPFFactor);
+		EMAFilter::apply(speedKt, isAHRSAligned ? Units::convertSpeed(ahrs.getSpeedMps(), SpeedUnit::meterPerSecond, SpeedUnit::knot) : 0, LPFFactor);
+		EMAFilter::apply(altitudeFt, isAHRSAligned ? Units::convertDistance(ahrs.getAltitudeM(), DistanceUnit::meter, DistanceUnit::foot) : 0, LPFFactor);
 
 		// Course
 		if (speedKt > 2) {
@@ -163,25 +164,25 @@ namespace pizda {
 			// Clockwise
 			if (courseDeg > 270 && targetCourseDeg < 90) {
 				courseDeg = courseDeg - 360;
-				LowPassFilter::apply(courseDeg, targetCourseDeg, courseLPFFactor);
+				EMAFilter::apply(courseDeg, targetCourseDeg, courseLPFFactor);
 			}
 			// Counter-clockwise
 			else if (targetCourseDeg > 270 && courseDeg < 90) {
-				LowPassFilter::apply(courseDeg, targetCourseDeg - 360, courseLPFFactor);
+				EMAFilter::apply(courseDeg, targetCourseDeg - 360, courseLPFFactor);
 				courseDeg = Math::normalizeAngleDeg360(courseDeg);
 			}
 			else {
-				LowPassFilter::apply(courseDeg, targetCourseDeg, courseLPFFactor);
+				EMAFilter::apply(courseDeg, targetCourseDeg, courseLPFFactor);
 			}
 		}
 
 		// Slow
 		LPFFactor = deltaTime / 2'000'000.f;
-		LowPassFilter::apply(speedTrendKt, isAHRSAligned ? Units::convertSpeed(ahrs.getSpeedTrendMps(), SpeedUnit::meterPerSecond, SpeedUnit::knot) : 0, LPFFactor);
-		LowPassFilter::apply(altitudeTrendFt, isAHRSAligned ? Units::convertDistance(ahrs.getAltitudeTrendM(), DistanceUnit::meter, DistanceUnit::foot) : 0, LPFFactor);
+		EMAFilter::apply(speedTrendKt, isAHRSAligned ? Units::convertSpeed(ahrs.getSpeedTrendMps(), SpeedUnit::meterPerSecond, SpeedUnit::knot) : 0, LPFFactor);
+		EMAFilter::apply(altitudeTrendFt, isAHRSAligned ? Units::convertDistance(ahrs.getAltitudeTrendM(), DistanceUnit::meter, DistanceUnit::foot) : 0, LPFFactor);
 
-		LowPassFilter::apply(waypoint1BearingDeg, ahrs.getWaypoint1BearingDeg(), LPFFactor);
-		LowPassFilter::apply(waypoint2BearingDeg, ahrs.getWaypoint2BearingDeg(), LPFFactor);
+		EMAFilter::apply(waypoint1BearingDeg, ahrs.getWaypoint1BearingDeg(), LPFFactor);
+		EMAFilter::apply(waypoint2BearingDeg, ahrs.getWaypoint2BearingDeg(), LPFFactor);
 
 		// ESP_LOGI("CDI", "gps lat: %f, lon: %f", Math::toDegrees(gps.getLatitudeRad()), Math::toDegrees(gps.getLongitudeRad()));
 		// ESP_LOGI("CDI", "Bearing deg: %f", WPTBearingDeg);

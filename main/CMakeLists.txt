@@ -14,6 +14,7 @@ idf_component_register(
   		esp_adc
 
   		YOBA
-  		ESP-IDF-NVS-extensions
   		CPP-units-of-measurement
+  		CPP-EMA-filter
+		ESP-IDF-NVS-extensions
 )

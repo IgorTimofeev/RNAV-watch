@@ -7,3 +7,6 @@
 [submodule "components/CPP-units-of-measurement"]
 	path = components/CPP-units-of-measurement
 	url = https://github.com/IgorTimofeev/CPP-units-of-measurement.git
+[submodule "components/CPP-EMA-filter"]
+	path = components/CPP-EMA-filter
+	url = https://github.com/IgorTimofeev/CPP-EMA-filter.git
