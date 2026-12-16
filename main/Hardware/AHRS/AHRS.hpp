@@ -3,7 +3,7 @@
 #include "driver/uart.h"
 #include "Config.hpp"
 #include "esp_log.h"
-#include "hardware1/AHRS/TinyGPS++.h"
+#include "Hardware/AHRS/TinyGPS++.h"
 #include <inttypes.h>
 #include <span>
 #include <YOBA/Core.hpp>

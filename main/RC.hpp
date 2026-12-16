@@ -3,8 +3,8 @@
 #include <cstdint>
 
 #include <YOBA/Core.hpp>
-#include <hardware1/AHRS/AHRS.hpp>
-#include <hardware1/KorryButton.hpp>
+#include <Hardware/AHRS/AHRS.hpp>
+#include <Hardware/KorryButton.hpp>
 #include <Config.hpp>
 
 #include <Types/Settings.hpp>

@@ -3,7 +3,7 @@
 #include <YOBA/Core.hpp>
 #include <YOBA/UI.hpp>
 
-#include "hardware1/KorryButton.hpp"
+#include "Hardware/KorryButton.hpp"
 
 namespace pizda {
 	using namespace YOBA;

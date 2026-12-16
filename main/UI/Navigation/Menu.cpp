@@ -1,6 +1,6 @@
 #include "Menu.hpp"
 
-#include "hardware1/KorryButton.hpp"
+#include "Hardware/KorryButton.hpp"
 #include "RC.hpp"
 #include "Resources/Images.hpp"
 
