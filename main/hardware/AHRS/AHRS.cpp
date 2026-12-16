@@ -1,10 +1,10 @@
-#include "AHRS.h"
+#include "AHRS.hpp"
 
-#include "rc.h"
+#include "RC.hpp"
 
 namespace pizda {
 	void AHRS::setup() {
-		ESP_ERROR_CHECK(uart_driver_install(constants::gnss::port, rxBufferSize, txBufferSize, queueSize, &uartQueue, 0));
+		ESP_ERROR_CHECK(uart_driver_install(Config::GNSS::port, rxBufferSize, txBufferSize, queueSize, &uartQueue, 0));
 
 		uart_config_t config {};
 		config.baud_rate = 9600;
@@ -14,12 +14,12 @@ namespace pizda {
 		config.flow_ctrl = UART_HW_FLOWCTRL_DISABLE;
 		config.source_clk = UART_SCLK_DEFAULT;
 
-		ESP_ERROR_CHECK(uart_param_config(constants::gnss::port, &config));
+		ESP_ERROR_CHECK(uart_param_config(Config::GNSS::port, &config));
 
 		ESP_ERROR_CHECK(uart_set_pin(
-			constants::gnss::port,
-			constants::gnss::tx,
-			constants::gnss::rx,
+			Config::GNSS::port,
+			Config::GNSS::tx,
+			Config::GNSS::rx,
 			GPIO_NUM_NC,
 			GPIO_NUM_NC
 		));
@@ -190,13 +190,13 @@ namespace pizda {
 
 		ESP_LOGI("AHRS", "Sending command: %s", buffer);
 
-		uart_write_bytes(constants::gnss::port, buffer, targetLen);
+		uart_write_bytes(Config::GNSS::port, buffer, targetLen);
 
 		delete[] buffer;
 	}
 
 	void AHRS::tick() {
-		rxDataLength = uart_read_bytes(constants::gnss::port, rxBuffer, rxBufferSize - 1, pdMS_TO_TICKS(100));
+		rxDataLength = uart_read_bytes(Config::GNSS::port, rxBuffer, rxBufferSize - 1, pdMS_TO_TICKS(100));
 
 		if (!rxDataLength)
 			return;

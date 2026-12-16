@@ -1,0 +1,43 @@
+#pragma once
+
+#include "driver/ledc.h"
+#include "cstdint"
+#include "esp_adc/adc_oneshot.h"
+#include "driver/uart.h"
+#include "driver/gpio.h"
+
+namespace pizda {
+	class Config {
+		public:
+			class SPI {
+				public:
+					constexpr static gpio_num_t mosi = GPIO_NUM_6;
+					constexpr static gpio_num_t miso = GPIO_NUM_5;
+					constexpr static gpio_num_t sck = GPIO_NUM_4;
+			};
+
+			class GNSS {
+				public:
+					constexpr static uart_port_t port = UART_NUM_1;
+					constexpr static gpio_num_t rx = GPIO_NUM_20;
+					constexpr static gpio_num_t tx = GPIO_NUM_21;
+			};
+
+			class Display {
+				public:
+					constexpr static gpio_num_t slaveSelect = GPIO_NUM_8;
+					constexpr static gpio_num_t dataCommand = GPIO_NUM_9;
+					constexpr static gpio_num_t reset = GPIO_NUM_7;
+
+					constexpr static uint32_t frequency = 60'000'000;
+			};
+
+			class Buttons {
+				public:
+					constexpr static gpio_num_t up = GPIO_NUM_1;
+					constexpr static gpio_num_t middle = GPIO_NUM_2;
+					constexpr static gpio_num_t down = GPIO_NUM_3;
+
+			};
+	};
+}
