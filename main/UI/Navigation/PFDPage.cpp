@@ -4,7 +4,7 @@
 
 #include "PFDPage.hpp"
 #include "RC.hpp"
-#include "hardware/KorryButton.hpp"
+#include "hardware1/KorryButton.hpp"
 #include "Resources/Images.hpp"
 #include "UI/Theme.hpp"
 #include "UI/Navigation/Routes.hpp"
