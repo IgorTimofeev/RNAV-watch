@@ -8,27 +8,27 @@ namespace pizda {
 		auto& rc = RC::getInstance();
 		const auto waypointPtr = waypointIndex >= 0 ? &rc.settings.nav.waypoints[waypointIndex] : nullptr;
 
-		title.setText(waypointPtr ? L"Edit waypoint" : L"New waypoint");
+		title.setText(waypointPtr ? "Edit waypoint" : "New waypoint");
 
 		// )))
-		nameItem.setTitle(L"Name: ");
-		nameItem.setText(waypointPtr ? waypointPtr->name : L"");
+		nameItem.setTitle("Name: ");
+		nameItem.setText(waypointPtr ? waypointPtr->name : "");
 		menu.addItem(&nameItem);
 
-		latItem.setTitle(L"Lat: ");
-		latItem.setValue(toDegrees(waypointPtr ? waypointPtr->coordinates.getLatitude() : rc.ahrs.getLatitudeRad()));
+		latItem.setTitle("Lat: ");
+		latItem.setValue(Math::toDegrees(waypointPtr ? waypointPtr->coordinates.getLatitude() : rc.ahrs.getLatitudeRad()));
 		menu.addItem(&latItem);
 
-		lonItem.setTitle(L"Lon: ");
-		lonItem.setValue(toDegrees(waypointPtr ? waypointPtr->coordinates.getLongitude() : rc.ahrs.getLongitudeRad()));
+		lonItem.setTitle("Lon: ");
+		lonItem.setValue(Math::toDegrees(waypointPtr ? waypointPtr->coordinates.getLongitude() : rc.ahrs.getLongitudeRad()));
 		menu.addItem(&lonItem);
 
-		altItem.setTitle(L"Alt: ");
+		altItem.setTitle("Alt: ");
 		altItem.setValue(static_cast<int32_t>(waypointPtr ? waypointPtr->coordinates.getAltitude() : rc.ahrs.getAltitudeM()));
 		menu.addItem(&altItem);
 
 		// Confirm
-		confirmItem.setTitle(L"Save");
+		confirmItem.setTitle("Save");
 		confirmItem.setActiveBackgroundColor(&Theme::red);
 		confirmItem.setDefaultTitleColor(&Theme::red);
 		confirmItem.setActiveTitleColor(&Theme::bg1);
@@ -37,8 +37,8 @@ namespace pizda {
 			const auto newWaypoint = SettingsNavWaypoint(
 				nameItem.getText(),
 				{
-					toRadians(latItem.getValue()),
-					toRadians(lonItem.getValue()),
+					Math::toRadians(latItem.getValue()),
+					Math::toRadians(lonItem.getValue()),
 					static_cast<float>(altItem.getValue())
 				}
 			);
@@ -52,7 +52,7 @@ namespace pizda {
 				rc.settings.nav.waypoints.push_back(newWaypoint);
 			}
 
-			rc.settings.nav.scheduleWrite();
+			rc.settings.nav.writeLater();
 
 			rc.setRoute(&Routes::waypoints);
 		});

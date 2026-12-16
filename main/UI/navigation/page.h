@@ -1,7 +1,7 @@
 #pragma once
 
-#include <YOBA/main.h>
-#include <YOBA/UI.h>
+#include <YOBA/Core.hpp>
+#include <YOBA/UI.hpp>
 
 #include "UI/theme.h"
 #include "UI/navigation/menu.h"
@@ -14,7 +14,7 @@ namespace pizda {
 			Page();
 
 			StackLayout rows {};
-			Text title {};
+			TextView title {};
 	};
 
 	class MenuPage : public Page {

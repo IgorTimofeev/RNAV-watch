@@ -42,10 +42,6 @@ namespace pizda {
 	RGB565Color Theme::speedBarYellow { 0 };
 	RGB565Color Theme::speedBarRed { 0 };
 
-	const unscii8ThinFont Theme::fontBig {};
-	const PIXY10Font Theme::fontNormal {};
-	const Vaticanus8Font Theme::fontSmall {};
-
 	void Theme::setCommon() {
 		good = RGB888Color(0x28DA69).toRGB565();
 

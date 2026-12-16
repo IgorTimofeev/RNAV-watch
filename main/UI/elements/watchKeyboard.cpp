@@ -4,23 +4,23 @@
 #include "UI/theme.h"
 
 namespace pizda {
-	WatchKeyboardButton::WatchKeyboardButton(const wchar_t text) : text(text) {
+	WatchKeyboardButton::WatchKeyboardButton(const char text) : text(text) {
 		setSize({20, 20});
 	}
 
-	void WatchKeyboardButton::onRender(Renderer* renderer, const Bounds& bounds) {
+	void WatchKeyboardButton::onRender(Renderer* renderer, const Rectangle& bounds) {
 		if (isFocused()) {
-			renderer->renderFilledRectangle(
+			renderer->fillRectangle(
 				bounds,
 				2,
 				&Theme::fg1
 			);
 		}
 
-		renderer->renderChar(
+		renderer->putText(
 			Point(
 				bounds.getXCenter() - Theme::fontBig.getWidth(text) / 2,
-				bounds.getYCenter() - Theme::fontBig.getHeight() / 2
+				bounds.getYCenter() - Theme::fontBig.getLineHeight() / 2
 			),
 			&Theme::fontBig,
 			isFocused() ? &Theme::bg1 : &Theme::fg1,
@@ -46,11 +46,11 @@ namespace pizda {
 		return dynamic_cast<WatchKeyboard*>(dynamic_cast<StackLayout*>(dynamic_cast<WatchKeyboardButtonsRow*>(getParent())->getParent())->getParent()->getParent());
 	}
 
-	wchar_t WatchKeyboardButton::getText() const {
+	char WatchKeyboardButton::getText() const {
 		return text;
 	}
 
-	TextWatchKeyboardButton::TextWatchKeyboardButton(const wchar_t text) : WatchKeyboardButton(text) {
+	TextWatchKeyboardButton::TextWatchKeyboardButton(const char text) : WatchKeyboardButton(text) {
 
 	}
 
@@ -84,15 +84,16 @@ namespace pizda {
 	}
 
 	WatchKeyboard::WatchKeyboard() {
-		ditheredRectangle.setFillColor(&Theme::bg1);
-		*this += &ditheredRectangle;
+		overlay.setFillColor(&Theme::bg1);
+		*this += &overlay;
 
 		// Value
 		valueBackgroundRect.setFillColor(&Theme::bg3);
 		valueLayout += &valueBackgroundRect;
 
 		valueText.setHorizontalAlignment(Alignment::center);
-		valueText.setMargin(Margin(0, 3));
+		valueTextTransform.setMargin(Margin(0, 3));
+		valueText.setLayoutTransform(&valueTextTransform);
 		valueText.setFont(&Theme::fontBig);
 		valueText.setTextColor(&Theme::fg1);
 		valueLayout += &valueText;
@@ -135,7 +136,8 @@ namespace pizda {
 			new EnterWatchKeyboardButton()
 		});
 
-		buttonsRows.setMargin(Margin(0, 8, 0, 8));
+		buttonsRowsTransform.setMargin(Margin(0, 8, 0, 8));
+		buttonsRows.setLayoutTransform(&buttonsRowsTransform);
 
 		focusLast();
 	}
@@ -151,7 +153,8 @@ namespace pizda {
 		row->addButton(new BackspaceWatchKeyboardButton());
 		row->addButton(new EnterWatchKeyboardButton());
 
-		buttonsRows.setMargin(Margin(0, 8, 0, 20));
+		buttonsRowsTransform.setMargin(Margin(0, 8, 0, 8));
+		buttonsRows.setLayoutTransform(&buttonsRowsTransform);
 
 		focusLast();
 	}
@@ -169,20 +172,21 @@ namespace pizda {
 		row->addButton(new BackspaceWatchKeyboardButton());
 		row->addButton(new EnterWatchKeyboardButton());
 
-		buttonsRows.setMargin(Margin(0, 8, 0, 20));
+		buttonsRowsTransform.setMargin(Margin(0, 8, 0, 20));
+		buttonsRows.setLayoutTransform(&buttonsRowsTransform);
 
 		focusLast();
 	}
 
-	void WatchKeyboard::setOnInputFinished(const std::function<void(const std::wstring_view&)>& value) {
+	void WatchKeyboard::setOnInputFinished(const std::function<void(const std::string_view&)>& value) {
 		onInputFinished = value;
 	}
 
-	std::wstring_view WatchKeyboard::getText() const {
+	std::string_view WatchKeyboard::getText() const {
 		return valueText.getText();
 	}
 
-	void WatchKeyboard::setText(const std::wstring_view& value) {
+	void WatchKeyboard::setText(const std::string_view& value) {
 		valueText.setText(value);
 	}
 
@@ -271,7 +275,7 @@ namespace pizda {
 		return row;
 	}
 
-	WatchKeyboardButtonsRow* WatchKeyboard::addButtonsRow(const std::initializer_list<wchar_t>& buttons) {
+	WatchKeyboardButtonsRow* WatchKeyboard::addButtonsRow(const std::initializer_list<char>& buttons) {
 		const auto row = addButtonsRow();
 
 		for (const auto button : buttons)
@@ -287,15 +291,15 @@ namespace pizda {
 		button->setFocused(true);
 	}
 
-	void WatchKeyboard::onInput(const wchar_t ch) {
-		setText(std::wstring(getText()) + ch);
+	void WatchKeyboard::onInput(const char ch) {
+		setText(std::string(getText()) + ch);
 	}
 
 	void WatchKeyboard::onBackspace() {
 		if (getText().empty())
 			return;
 
-		setText(std::wstring(getText()).substr(0, getText().length() - 1));
+		setText(std::string(getText()).substr(0, getText().length() - 1));
 	}
 
 	void WatchKeyboard::onEnter() const {

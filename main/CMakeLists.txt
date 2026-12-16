@@ -6,5 +6,14 @@ idf_component_register(
     SRCS ${pizda_sources}
     PRIV_REQUIRES spi_flash
     INCLUDE_DIRS "."
-    REQUIRES esp_timer driver nvs_flash esp_adc YOBA
+    REQUIRES
+  		esp_timer
+		esp_driver_uart
+ 		esp_driver_ledc
+  		nvs_flash
+  		esp_adc
+
+  		YOBA
+  		ESP-IDF-NVS-extensions
+  		CPP-units-of-measurement
 )

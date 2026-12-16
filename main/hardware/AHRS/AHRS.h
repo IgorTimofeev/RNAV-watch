@@ -6,8 +6,8 @@
 #include "hardware/AHRS/TinyGPS++.h"
 #include <inttypes.h>
 #include <span>
-#include <YOBA/main.h>
-#include <YOBAUnits.h>
+#include <YOBA/Core.hpp>
+#include <Units.hpp>
 
 namespace pizda {
 	using namespace YOBA;
@@ -115,17 +115,17 @@ namespace pizda {
 			float course = 0;
 
 			// Simulation
-			// constexpr static float simulationLatRadFrom = toRadians(59.804165104373745);
-			// constexpr static float simulationLonRadFrom = toRadians(30.58331776426169);
+			// constexpr static float simulationLatRadFrom = Math::toRadians(59.804165104373745);
+			// constexpr static float simulationLonRadFrom = Math::toRadians(30.58331776426169);
 			//
-			// constexpr static float simulationLatRadTo = toRadians(59.80960977788406);
-			// constexpr static float simulationLonRadTo = toRadians(30.59353048681725);
+			// constexpr static float simulationLatRadTo = Math::toRadians(59.80960977788406);
+			// constexpr static float simulationLonRadTo = Math::toRadians(30.59353048681725);
 
-			constexpr static float simulationLatRadFrom = toRadians(59.81065170166242);
-			constexpr static float simulationLonRadFrom = toRadians(30.562827043564145);
+			constexpr static float simulationLatRadFrom = Math::toRadians(59.81065170166242);
+			constexpr static float simulationLonRadFrom = Math::toRadians(30.562827043564145);
 
-			constexpr static float simulationLatRadTo = toRadians(59.81183576340701);
-			constexpr static float simulationLonRadTo = toRadians(30.564879512058923);
+			constexpr static float simulationLatRadTo = Math::toRadians(59.81183576340701);
+			constexpr static float simulationLonRadTo = Math::toRadians(30.564879512058923);
 
 			constexpr static float simulationLatLonInterval = 20'000'000.f;
 

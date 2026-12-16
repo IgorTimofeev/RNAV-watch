@@ -2,7 +2,7 @@
 
 #include <cstdint>
 
-#include <YOBA/main.h>
+#include <YOBA/Core.hpp>
 #include <hardware/AHRS/AHRS.h>
 #include <hardware/korryButton.h>
 #include <constants.h>
@@ -10,9 +10,10 @@
 #include <types/settings.h>
 #include <types/performanceProfile.h>
 
-#include <YOBA/main.h>
-#include <YOBA/UI.h>
-#include <YOBA/hardware/displays/GC9A01Display.h>
+#include <YOBA/Core.hpp>
+#include <YOBA/UI.hpp>
+#include <YOBA/Rendering.hpp>
+#include <YOBA/Hardware.hpp>
 
 #include "UI/theme.h"
 #include "UI/navigation/routes.h"
@@ -27,18 +28,10 @@ namespace pizda {
 			Settings settings {};
 			AHRS ahrs {};
 
-			GC9A01Display display = GC9A01Display(
-				constants::spi::mosi,
-				constants::spi::miso,
-				constants::spi::sck,
+			SPIDisplayInterface displayInterface {};
+			GC9A01Display display {};
 
-				constants::screen::slaveSelect,
-				constants::screen::dataCommand,
-				constants::screen::reset,
-				constants::screen::frequency
-			);
-
-			RGB565PixelBufferRenderer renderer {};
+			RGB565BufferedRenderer renderer {};
 
 			KorryButton buttonUp {
 				KorryButtonType::up,

@@ -1,6 +1,6 @@
 #pragma once
 
-#include <YOBANVS/main.h>
+#include <NVSSettings.hpp>
 
 namespace pizda {
 	using namespace YOBA;
@@ -22,18 +22,18 @@ namespace pizda {
 			SettingsInterfaceTheme theme = SettingsInterfaceTheme::dark;
 
 		protected:
-			const char* getNVSNamespace() override {
+			const char* getNamespace() override {
 				return "int";
 			}
 
 			void onRead(const NVSStream& stream) override {
-				face = static_cast<SettingsInterfaceFace>(stream.getUint8(_face, static_cast<uint8_t>(SettingsInterfaceFace::PFD)));
-				theme = static_cast<SettingsInterfaceTheme>(stream.getUint8(_theme, static_cast<uint8_t>(SettingsInterfaceTheme::dark)));
+				face = static_cast<SettingsInterfaceFace>(stream.readUint8(_face, static_cast<uint8_t>(SettingsInterfaceFace::PFD)));
+				theme = static_cast<SettingsInterfaceTheme>(stream.readUint8(_theme, static_cast<uint8_t>(SettingsInterfaceTheme::dark)));
 			}
 
 			void onWrite(const NVSStream& stream) override {
-				stream.setUint8(_face, static_cast<uint8_t>(face));
-				stream.setUint8(_theme, static_cast<uint8_t>(theme));
+				stream.writeUint8(_face, static_cast<uint8_t>(face));
+				stream.writeUint8(_theme, static_cast<uint8_t>(theme));
 			}
 
 		private:

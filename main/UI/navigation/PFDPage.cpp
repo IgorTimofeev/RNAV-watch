@@ -1,8 +1,11 @@
-#include "PFDPage.h"
+#include <format>
 
+#include <Units.hpp>
+
+#include "PFDPage.h"
 #include "rc.h"
 #include "hardware/korryButton.h"
-#include "resources/images.h"
+#include "Resources/Images.hpp"
 #include "UI/theme.h"
 #include "UI/navigation/routes.h"
 
@@ -15,7 +18,7 @@ namespace pizda {
 		if (std::abs(trend) <= 1)
 			return;
 
-		const auto angleRad = std::clamp(trend * radPerTrendUnit, toRadians(-70.f), toRadians(70.f));
+		const auto angleRad = std::clamp(trend * radPerTrendUnit, Math::toRadians(-70.f), Math::toRadians(70.f));
 
 		auto angleFrom = offsetRad;
 		auto angleTo = offsetRad + angleRad;
@@ -30,12 +33,12 @@ namespace pizda {
 			std::swap(angleFrom, angleTo);
 
 			if (angleTo == 0)
-				angleTo = toRadians(359.99);
+				angleTo = Math::toRadians(359.99);
 		}
 
-		// ESP_LOGI("pizda", "angleRad: %f, angleFrom: %f, angleTo: %f", toDegrees(angleRad), toDegrees(angleFrom), toDegrees(angleTo));
+		// ESP_LOGI("pizda", "angleRad: %f, angleFrom: %f, angleTo: %f", Math::toDegrees(angleRad), Math::toDegrees(angleFrom), Math::toDegrees(angleTo));
 
-		renderer->renderArc(
+		renderer->strokeArc(
 			center,
 			static_cast<uint16_t>(compassRadius + 2),
 			angleFrom,
@@ -44,11 +47,11 @@ namespace pizda {
 		);
 	}
 
-	void PFDPage::renderUnderlayText(Renderer* renderer, const int32_t x, const int32_t y, const Color* color, const std::wstring_view text) {
-		renderer->renderString(
+	void PFDPage::renderUnderlayText(Renderer* renderer, const int32_t x, const int32_t y, const Color* color, const std::string_view text) {
+		renderer->putText(
 			Point(
 				x - Theme::fontNormal.getWidth(text) / 2,
-				y + sidebarUnderlayHeight / 2 - Theme::fontNormal.getHeight() / 2
+				y + sidebarUnderlayHeight / 2 - Theme::fontNormal.getLineHeight() / 2
 			),
 			&Theme::fontNormal,
 			color,
@@ -56,7 +59,7 @@ namespace pizda {
 		);
 	}
 
-	void PFDPage::renderSpeedLines(Renderer* renderer, const Bounds& sidebarBounds, const Point& center, const float value) const {
+	void PFDPage::renderSpeedLines(Renderer* renderer, const Rectangle& sidebarBounds, const Point& center, const float value) const {
 		const auto& rc = RC::getInstance();
 
 		const auto snappedLineValue = static_cast<int32_t>(value / static_cast<float>(rc.performanceProfile.speed.step)) * rc.performanceProfile.speed.step;
@@ -64,7 +67,7 @@ namespace pizda {
 		auto lineValue = snappedLineValue;
 		Point lineTo;
 
-		const auto computeLineTo = [&lineValue, &lineTo, &center, this, &rc, value] {
+		const auto computeLineTo = [&lineValue, &lineTo, &center, &rc, value] {
 			lineTo =
 				center + static_cast<Point>(
 					Vector2F(displayRadius - speedBarWidth, 0)
@@ -72,25 +75,25 @@ namespace pizda {
 				);
 		};
 
-		const auto renderLine = [&lineValue, &lineTo, renderer, this, &rc] {
+		const auto renderLine = [&lineValue, &lineTo, renderer, &rc] {
 			const auto isBig = lineValue % rc.performanceProfile.speed.stepBig == 0;
 			const auto lineLength = isBig ? sidebarLineLength1 : sidebarLineLength2;
 
-			renderer->renderHorizontalLine(
+			renderer->strokeHorizontalLine(
 				lineTo,
 				lineLength,
 				&Theme::fg6
 			);
 
 			if (isBig) {
-				renderer->renderString(
+				renderer->putText(
 					Point(
 						lineTo.getX() + lineLength + sidebarLineTextOffset,
-						lineTo.getY() - Theme::fontSmall.getHeight() / 2
+						lineTo.getY() - Theme::fontSmall.getLineHeight() / 2
 					),
 					&Theme::fontSmall,
 					&Theme::fg6,
-					std::to_wstring(lineValue)
+					std::to_string(lineValue)
 				);
 			}
 
@@ -136,8 +139,8 @@ namespace pizda {
 
 		// Bars
 		constexpr static uint8_t diffAngleDeg = 50;
-		constexpr static float minAngleRad = toRadians(180 - diffAngleDeg);
-		constexpr static float maxAngleRad = toRadians(180 + diffAngleDeg);
+		constexpr static float minAngleRad = Math::toRadians(180 - diffAngleDeg);
+		constexpr static float maxAngleRad = Math::toRadians(180 + diffAngleDeg);
 
 		for (const auto& [from, to, color] : rc.performanceProfile.speed.bars) {
 			const auto radFrom = std::clamp(
@@ -152,7 +155,7 @@ namespace pizda {
 				maxAngleRad
 			);
 
-			// ESP_LOGI("SPD BARS", "from: %f, to: %f", toDegrees(radFrom), toDegrees(radTo));
+			// ESP_LOGI("SPD BARS", "from: %f, to: %f", Math::toDegrees(radFrom), Math::toDegrees(radTo));
 
 			if (radFrom == radTo)
 				continue;
@@ -160,7 +163,7 @@ namespace pizda {
 			// Thicc bars
 			for (uint8_t i = 0; i < speedBarWidth; i++) {
 				// To always > from
-				renderer->renderArc(
+				renderer->strokeArc(
 					center,
 					displayRadius - i,
 					radTo,
@@ -171,26 +174,26 @@ namespace pizda {
 		}
 	}
 
-	void PFDPage::renderSpeedValue(Renderer* renderer, const Bounds& sidebarBounds, const Point& center, const float value) {
+	void PFDPage::renderSpeedValue(Renderer* renderer, const Rectangle& sidebarBounds, const Point& center, const float value) {
 		auto& rc = RC::getInstance();
 
 		const auto bg = rc.ahrs.getState() == AHRSState::aligned ? &Theme::bg4 : &Theme::bgRed2;
 		const auto fg = rc.ahrs.getState() == AHRSState::aligned ? &Theme::fg1 : &Theme::fgRed1;
-		const auto text = rc.ahrs.getState() == AHRSState::aligned ? std::format(L"{:03}", static_cast<int16_t>(value)) : L"---";
+		const auto text = rc.ahrs.getState() == AHRSState::aligned ? std::format("{:03}", static_cast<int16_t>(value)) : "---";
 
-		const auto valueBounds  = Bounds(
+		const auto valueBounds = Rectangle(
 		   sidebarBounds.getX(),
 		   center.getY() - sidebarValueHeight / 2,
-		   sidebarValueTextMargin + Theme::fontBig.getWidth(value < 1000 ? L"888" : L"8888"),
+		   sidebarValueTextMargin + Theme::fontBig.getWidth(value < 1000 ? "888" : "8888"),
 		   sidebarValueHeight
 	   );
 
-		renderer->renderFilledRectangle(
+		renderer->fillRectangle(
 			valueBounds,
 			bg
 		);
 
-		renderer->renderFilledTriangle(
+		renderer->fillTriangle(
 			Point(
 				valueBounds.getX2() + 1,
 				valueBounds.getY()
@@ -206,10 +209,10 @@ namespace pizda {
 			bg
 		);
 
-		renderer->renderString(
+		renderer->putText(
 			Point(
 				valueBounds.getX() + sidebarValueTextMargin,
-				center.getY() - Theme::fontBig.getHeight() / 2 + 1
+				center.getY() - Theme::fontBig.getLineHeight() / 2 + 1
 			),
 			&Theme::fontBig,
 			fg,
@@ -217,12 +220,12 @@ namespace pizda {
 		);
 	}
 
-	void PFDPage::renderSpeedUnderlayText(Renderer* renderer, const Bounds& sidebarBounds) {
+	void PFDPage::renderSpeedUnderlayText(Renderer* renderer, const Rectangle& sidebarBounds) {
 		const auto& rc = RC::getInstance();
 
 		const auto underlayX = sidebarBounds.getX() + sidebarUnderlayTextCenterMargin;
-		renderUnderlayText(renderer, underlayX, sidebarBounds.getY() - sidebarUnderlayHeight, &Theme::ocean, std::to_wstring(rc.settings.PFD.speedKt));
-		renderUnderlayText(renderer, underlayX, sidebarBounds.getY2() + 1, &Theme::purple1, L"GS");
+		renderUnderlayText(renderer, underlayX, sidebarBounds.getY() - sidebarUnderlayHeight, &Theme::ocean, std::to_string(rc.settings.PFD.speedKt));
+		renderUnderlayText(renderer, underlayX, sidebarBounds.getY2() + 1, &Theme::purple1, "GS");
 	}
 
 	void PFDPage::renderSpeedTrendArrow(Renderer* renderer, const Point& center) {
@@ -243,21 +246,26 @@ namespace pizda {
 		for (const auto& [name, speed] : rc.performanceProfile.speed.bugs) {
 			const auto angleRad = (value - static_cast<float>(speed)) * rc.performanceProfile.speed.radPerUnit;
 
-			if (std::abs(angleRad) > toRadians(50))
+			if (std::abs(angleRad) > Math::toRadians(50))
 				continue;
 
-			const auto pos = center + static_cast<Point>(Vector2F(displayRadius - speedBarWidth, 0).rotate(std::numbers::pi_v<float> - angleRad));
+			const auto pos =
+				center
+				+ static_cast<Point>(
+					Vector2F(displayRadius - speedBarWidth, 0)
+					.rotate(std::numbers::pi_v<float> - angleRad)
+				);
 
-			renderer->renderHorizontalLine(
+			renderer->strokeHorizontalLine(
 				pos,
 				speedBugLineWidth,
 				&Theme::green
 			);
 
-			renderer->renderString(
+			renderer->putText(
 				Point(
 					pos.getX() + speedBugLineWidth + speedBugTextMargin,
-					pos.getY() - Theme::fontNormal.getHeight() / 2
+					pos.getY() - Theme::fontNormal.getLineHeight() / 2
 				),
 				&Theme::fontNormal,
 				&Theme::green,
@@ -266,7 +274,7 @@ namespace pizda {
 		}
 	}
 
-	void PFDPage::renderAltitudeLines(Renderer* renderer, const Bounds& sidebarBounds, const Point& center, const float value) const {
+	void PFDPage::renderAltitudeLines(Renderer* renderer, const Rectangle& sidebarBounds, const Point& center, const float value) const {
 		const auto& rc = RC::getInstance();
 
 		const auto snappedLineValue = static_cast<int32_t>(value / static_cast<float>(rc.performanceProfile.altitude.step)) * rc.performanceProfile.altitude.step;
@@ -274,18 +282,20 @@ namespace pizda {
 		auto lineValue = snappedLineValue;
 		Point lineTo;
 
-		const auto computeLineTo = [&lineValue, &lineTo, &center, this, &rc, value] {
+		const auto computeLineTo = [&lineValue, &lineTo, &center, &rc, value] {
 			lineTo =
 				center +
-				static_cast<Point>(Vector2F(displayRadius, 0)
-				.rotate((value - static_cast<float>(lineValue)) * rc.performanceProfile.altitude.radPerUnit));
+				static_cast<Point>(
+					Vector2F(displayRadius, 0)
+					.rotate((value - static_cast<float>(lineValue)) * rc.performanceProfile.altitude.radPerUnit)
+				);
 		};
 
-		const auto renderLine = [&lineValue, &lineTo, renderer, this, &rc] {
+		const auto renderLine = [&lineValue, &lineTo, renderer, &rc] {
 			const auto isBig = lineValue % rc.performanceProfile.altitude.stepBig == 0;
 			const auto lineLength = isBig ? sidebarLineLength1 : sidebarLineLength2;
 
-			renderer->renderHorizontalLine(
+			renderer->strokeHorizontalLine(
 				Point(
 					lineTo.getX() - lineLength,
 					lineTo.getY()
@@ -295,12 +305,12 @@ namespace pizda {
 			);
 
 			if (isBig) {
-				const auto text = std::to_wstring(lineValue);
+				const auto text = std::to_string(lineValue);
 
-				renderer->renderString(
+				renderer->putText(
 					Point(
 						lineTo.getX() - lineLength - sidebarLineTextOffset - Theme::fontSmall.getWidth(text),
-						lineTo.getY() - Theme::fontSmall.getHeight() / 2
+						lineTo.getY() - Theme::fontSmall.getLineHeight() / 2
 					),
 					&Theme::fontSmall,
 					&Theme::fg6,
@@ -336,13 +346,18 @@ namespace pizda {
 		}
 	}
 
-	void PFDPage::renderAltitudeMinimums(Renderer* renderer, const Bounds& sidebarBounds, const Point& center, const float value) {
+	void PFDPage::renderAltitudeMinimums(Renderer* renderer, const Rectangle& sidebarBounds, const Point& center, const float value) {
 		const auto& rc = RC::getInstance();
 
-		const auto minimumsPt = center + static_cast<Point>(Vector2F(displayRadius, 0).rotate((value - static_cast<float>(rc.settings.PFD.altitudeFt)) * rc.performanceProfile.altitude.radPerUnit));
+		const auto minimumsPt =
+			center
+			+ static_cast<Point>(
+				Vector2F(displayRadius, 0)
+				.rotate((value - static_cast<float>(rc.settings.PFD.altitudeFt)) * rc.performanceProfile.altitude.radPerUnit)
+			);
 
 		if (minimumsPt.getY() >= sidebarBounds.getY() && minimumsPt.getY() <= sidebarBounds.getY2()) {
-			renderer->renderHorizontalLine(
+			renderer->strokeHorizontalLine(
 				Point(
 					minimumsPt.getX() - minimumsLineWidth,
 					minimumsPt.getY()
@@ -351,7 +366,7 @@ namespace pizda {
 				&Theme::yellow
 			);
 
-			renderer->renderTriangle(
+			renderer->fillTriangle(
 				Point(
 					minimumsPt.getX() - minimumsLineWidth - minimumsTriangleWidth,
 					minimumsPt.getY() - minimumsTriangleHeight
@@ -369,28 +384,28 @@ namespace pizda {
 		}
 	}
 
-	void PFDPage::renderAltitudeValue(Renderer* renderer, const Bounds& sidebarBounds, const Point& center, const float value) {
+	void PFDPage::renderAltitudeValue(Renderer* renderer, const Rectangle& sidebarBounds, const Point& center, const float value) {
 		auto& rc = RC::getInstance();
 
 		const auto bg = rc.ahrs.getState() == AHRSState::aligned ? &Theme::bg4 : &Theme::bgRed2;
 		const auto fg = rc.ahrs.getState() == AHRSState::aligned ? &Theme::fg1 : &Theme::fgRed1;
-		const auto text = rc.ahrs.getState() == AHRSState::aligned ? std::format(L"{:03}", static_cast<int16_t>(value)) : L"---";
+		const auto text = rc.ahrs.getState() == AHRSState::aligned ? std::format("{:03}", static_cast<int16_t>(value)) : "---";
 
-		auto valueBounds  = Bounds(
+		auto valueBounds  = Rectangle(
 		   0,
 		   center.getY() - sidebarValueHeight / 2,
-		   sidebarValueTextMargin + Theme::fontBig.getWidth(value < 1'000 ? L"888" : (value < 10'000 ? L"8888" : L"88888")),
+		   sidebarValueTextMargin + Theme::fontBig.getWidth(value < 1'000 ? "888" : (value < 10'000 ? "8888" : "88888")),
 		   sidebarValueHeight
 	   );
 
 		valueBounds.setX(sidebarBounds.getX2() - valueBounds.getWidth() + 1);
 
-		renderer->renderFilledRectangle(
+		renderer->fillRectangle(
 			valueBounds,
 			bg
 		);
 
-		renderer->renderFilledTriangle(
+		renderer->fillTriangle(
 			Point(
 				valueBounds.getX() - 1,
 				valueBounds.getY()
@@ -406,10 +421,10 @@ namespace pizda {
 			bg
 		);
 
-		renderer->renderString(
+		renderer->putText(
 			Point(
 				valueBounds.getX2() - sidebarValueTextMargin + 2 - Theme::fontBig.getWidth(text),
-				center.getY() - Theme::fontBig.getHeight() / 2 + 1
+				center.getY() - Theme::fontBig.getLineHeight() / 2 + 1
 			),
 			&Theme::fontBig,
 			fg,
@@ -417,12 +432,12 @@ namespace pizda {
 		);
 	}
 
-	void PFDPage::renderAltitudeUnderlayText(Renderer* renderer, const Bounds& sidebarBounds) {
+	void PFDPage::renderAltitudeUnderlayText(Renderer* renderer, const Rectangle& sidebarBounds) {
 		const auto& rc = RC::getInstance();
 
 		const auto underlayX = sidebarBounds.getX2() - sidebarUnderlayTextCenterMargin + 1;
-		renderUnderlayText(renderer, underlayX, sidebarBounds.getY() - sidebarUnderlayHeight, &Theme::ocean, std::to_wstring(rc.settings.PFD.altitudeFt));
-		renderUnderlayText(renderer, underlayX, sidebarBounds.getY2() + 1, &Theme::yellow, std::to_wstring(rc.settings.PFD.pressureHPA));
+		renderUnderlayText(renderer, underlayX, sidebarBounds.getY() - sidebarUnderlayHeight, &Theme::ocean, std::to_string(rc.settings.PFD.altitudeFt));
+		renderUnderlayText(renderer, underlayX, sidebarBounds.getY2() + 1, &Theme::yellow, std::to_string(rc.settings.PFD.pressureHPA));
 	}
 
 	void PFDPage::renderAltitudeTrendArrow(Renderer* renderer, const Point& center) {
@@ -437,23 +452,23 @@ namespace pizda {
 		);
 	}
 
-	void PFDPage::renderCompass(Renderer* renderer, const Bounds& bounds) {
+	void PFDPage::renderCompass(Renderer* renderer, const Rectangle& bounds) {
 		auto& rc = RC::getInstance();
 		const auto center = bounds.getCenter();
 
 		// Aligned
 		if (rc.ahrs.getState() == AHRSState::aligned) {
-			renderer->renderFilledCircle(
+			renderer->fillCircle(
 			   center,
 			   compassRadius,
 			   &Theme::bg3
 			);
 
 			const auto centerVec = static_cast<Vector2F>(center);
-			const auto headingRad = toRadians(rc.courseDeg);
+			const auto headingRad = Math::toRadians(rc.courseDeg);
 
 			for (uint16_t lineDeg = 0; lineDeg < 360; lineDeg += 5) {
-				const auto lineVec = Vector2F(0, -compassRadius).rotate(toRadians(lineDeg) - headingRad);
+				const auto lineVec = Vector2F(0, -compassRadius).rotate(Math::toRadians(lineDeg) - headingRad);
 				const auto lineVecNorm = lineVec.normalize();
 
 				// Line
@@ -469,7 +484,7 @@ namespace pizda {
 					lineLength = compassLineLength3;
 				}
 
-				renderer->renderLine(
+				renderer->strokeLine(
 				   static_cast<Point>(centerVec + lineVec),
 				   static_cast<Point>(centerVec + lineVec - lineVecNorm * lineLength),
 				   lineDeg == 0 ? &Theme::speedBarRed : &Theme::fg2
@@ -477,38 +492,38 @@ namespace pizda {
 
 				// Text for big
 				if (lineLength == compassLineLength1) {
-					std::wstring text;
+					std::string text;
 					const Color* color;
 
 					switch (lineDeg) {
 						case 0:
-							text = L"N";
+							text = "N";
 							color = &Theme::speedBarRed;
 							break;
 						case 90:
-							text = L"E";
+							text = "E";
 							color = &Theme::fg1;
 							break;
 						case 180:
-							text = L"S";
+							text = "S";
 							color = &Theme::fg1;
 							break;
 						case 270:
-							text = L"W";
+							text = "W";
 							color = &Theme::fg1;
 							break;
 						default:
-							text = std::to_wstring(lineDeg / 10);
+							text = std::to_string(lineDeg / 10);
 							color = &Theme::fg1;
 							break;
 					}
 
 					const auto textVec = centerVec + lineVec - lineVecNorm * (static_cast<float>(lineLength) + compassLineTexOffset);
 
-					renderer->renderString(
+					renderer->putText(
 						Point(
 							static_cast<int32_t>(textVec.getX()) - Theme::fontNormal.getWidth(text) / 2,
-							static_cast<int32_t>(textVec.getY()) - Theme::fontNormal.getHeight() / 2
+							static_cast<int32_t>(textVec.getY()) - Theme::fontNormal.getLineHeight() / 2
 						),
 						&Theme::fontNormal,
 						color,
@@ -519,17 +534,17 @@ namespace pizda {
 
 			// Bearing
 			{
-				const auto bearingRad = toRadians(rc.waypoint2BearingDeg);
+				const auto bearingRad = Math::toRadians(rc.waypoint2BearingDeg);
 				const auto bearingVec = Vector2F(0, -bearingRadius).rotate(bearingRad - headingRad);
 				const auto bearingVecNorm = bearingVec.normalize();
-				const auto bearingVecNormPerp = bearingVecNorm.clockwisePerpendicular();
+				const auto bearingVecNormPerp = bearingVecNorm.getClockwisePerpendicular();
 
 				// Line
 				const auto lineFromVec = centerVec - bearingVec;
 				const auto lineToVec = centerVec + bearingVec;
 
 				// Line to
-				renderer->renderLine(
+				renderer->strokeLine(
 					static_cast<Point>(lineToVec - bearingVecNorm * bearingLength),
 					static_cast<Point>(lineToVec),
 					&Theme::ocean,
@@ -537,7 +552,7 @@ namespace pizda {
 				);
 
 				// Line from
-				renderer->renderLine(
+				renderer->strokeLine(
 					static_cast<Point>(lineFromVec + bearingVecNorm * bearingLength),
 					static_cast<Point>(lineFromVec),
 					&Theme::ocean,
@@ -548,7 +563,7 @@ namespace pizda {
 				const auto arrowVec = lineToVec - bearingVecNorm * bearingArrowHeight;
 
 				// Arrow left
-				renderer->renderLine(
+				renderer->strokeLine(
 					static_cast<Point>(arrowVec - bearingVecNormPerp * bearingArrowWidth),
 					static_cast<Point>(lineToVec),
 					&Theme::ocean,
@@ -556,7 +571,7 @@ namespace pizda {
 				);
 
 				// Arrow right
-				renderer->renderLine(
+				renderer->strokeLine(
 					static_cast<Point>(arrowVec + bearingVecNormPerp * bearingArrowWidth),
 					static_cast<Point>(lineToVec),
 					&Theme::ocean,
@@ -566,10 +581,10 @@ namespace pizda {
 
 			// HSI
 			{
-				const auto HSICDIDeg = normalizeAngle180(static_cast<float>(rc.settings.nav.waypoint1CourseDeg) - rc.waypoint1BearingDeg);
-				const auto HSIVec = Vector2F(0, -HSIRadius).rotate(toRadians(rc.settings.nav.waypoint1CourseDeg) - headingRad);
+				const auto HSICDIDeg = Math::normalizeAngleDeg180(static_cast<float>(rc.settings.nav.waypoint1CourseDeg) - rc.waypoint1BearingDeg);
+				const auto HSIVec = Vector2F(0, -HSIRadius).rotate(Math::toRadians(rc.settings.nav.waypoint1CourseDeg) - headingRad);
 				const auto HSIVecNorm = HSIVec.normalize();
-				const auto HSIVecNormPerp = HSIVecNorm.clockwisePerpendicular();
+				const auto HSIVecNormPerp = HSIVecNorm.getClockwisePerpendicular();
 
 				// ESP_LOGI("HSI", "HSICDIDeg: %f", HSICDIDeg);
 
@@ -578,7 +593,7 @@ namespace pizda {
 					if (stepIndex == 0)
 						continue;
 
-					renderer->renderCircle(
+					renderer->fillCircle(
 						static_cast<Point>(centerVec + HSIVecNormPerp * static_cast<float>(stepIndex * HSICDIAngleStepDeg * HSICDIAnglePixelsPerDeg)),
 						HSICDIAngleRadius,
 						&Theme::fg1
@@ -591,7 +606,7 @@ namespace pizda {
 
 				const auto HSILineHeadFromVec = HSILineHeadToVec - HSIVecNorm * HSIFixedLengthHalf;
 
-				renderer->renderLine(
+				renderer->strokeLine(
 					static_cast<Point>(HSILineHeadFromVec),
 					HSILineHeadTo,
 					&Theme::purple1,
@@ -601,7 +616,7 @@ namespace pizda {
 				// Line tail
 				const auto HSILineTailFromVec = centerVec - HSIVec + HSIVecNorm * HSIFixedLengthHalf;
 
-				renderer->renderLine(
+				renderer->strokeLine(
 					static_cast<Point>(HSILineTailFromVec),
 					static_cast<Point>(centerVec - HSIVec),
 					&Theme::purple1,
@@ -612,7 +627,7 @@ namespace pizda {
 				{
 					const auto arrowFrom = HSILineHeadToVec - HSIVecNorm * HSIArrowBigHeight;
 
-					renderer->renderFilledTriangle(
+					renderer->fillTriangle(
 						static_cast<Point>(arrowFrom + HSIVecNormPerp * HSIArrowBigWidth),
 						static_cast<Point>(arrowFrom - HSIVecNormPerp * HSIArrowBigWidth),
 						HSILineHeadTo,
@@ -623,7 +638,7 @@ namespace pizda {
 				// Small arrow
 				{
 					if (std::abs(HSICDIDeg) < 90) {
-						renderer->renderFilledTriangle(
+						renderer->fillTriangle(
 							static_cast<Point>(HSILineHeadFromVec + HSIVecNormPerp * HSIArrowSmallWidth),
 							static_cast<Point>(HSILineHeadFromVec - HSIVecNormPerp * HSIArrowSmallWidth),
 							static_cast<Point>(HSILineHeadFromVec + HSIVecNorm * HSIArrowSmallHeight),
@@ -631,7 +646,7 @@ namespace pizda {
 						);
 					}
 					else {
-						renderer->renderFilledTriangle(
+						renderer->fillTriangle(
 							static_cast<Point>(HSILineTailFromVec + HSIVecNormPerp * HSIArrowSmallWidth),
 							static_cast<Point>(HSILineTailFromVec - HSIVecNormPerp * HSIArrowSmallWidth),
 							static_cast<Point>(HSILineTailFromVec - HSIVecNorm * HSIArrowSmallHeight),
@@ -649,7 +664,7 @@ namespace pizda {
 
 				const auto HSICDIVec = centerVec + HSIVecNormPerp * HSICDIOffsetPixels;
 
-				renderer->renderLine(
+				renderer->strokeLine(
 					static_cast<Point>(HSICDIVec + HSIVecNorm * HSICDILengthHalf),
 					static_cast<Point>(HSICDIVec - HSIVecNorm * HSICDILengthHalf),
 					&Theme::purple1,
@@ -659,7 +674,7 @@ namespace pizda {
 
 			// Fields
 			{
-				const auto fieldsVec = static_cast<Point>(Vector2F(fieldsRadius, 0).rotate(toRadians(-45)));
+				const auto fieldsVec = static_cast<Point>(Vector2F(fieldsRadius, 0).rotate(Math::toRadians(-45)));
 
 				// WPT
 				{
@@ -671,7 +686,7 @@ namespace pizda {
 						   center.getX() - fieldsVec.getX(),
 						   center.getY() + fieldsVec.getY()
 					   ),
-					   L"WPT",
+					   "WPT",
 					   waypoint.name
 				   );
 				}
@@ -683,8 +698,8 @@ namespace pizda {
 						center.getX() + fieldsVec.getX(),
 						center.getY() + fieldsVec.getY()
 					),
-					L"CRS",
-					std::format(L"{:03}", rc.settings.nav.waypoint1CourseDeg)
+					"CRS",
+					std::format("{:03}", rc.settings.nav.waypoint1CourseDeg)
 				);
 
 				// DIS
@@ -694,8 +709,8 @@ namespace pizda {
 						center.getX() - fieldsVec.getX(),
 						center.getY() - fieldsVec.getY()
 					),
-					L"DIS",
-					std::format(L"{:.1f} nm", Units::convertDistance(rc.ahrs.getWaypoint1DistanceM(), DistanceUnit::meter, DistanceUnit::nauticalMile))
+					"DIS",
+					std::format("{:.1f} nm", Units::convertDistance(rc.ahrs.getWaypoint1DistanceM(), DistanceUnit::meter, DistanceUnit::nauticalMile))
 				);
 
 				// ETE
@@ -705,27 +720,27 @@ namespace pizda {
 						center.getX() + fieldsVec.getX(),
 						center.getY() - fieldsVec.getY()
 					),
-					L"ETE",
+					"ETE",
 					rc.ahrs.getWaypoint1ETESec() > 0
-					? std::format(L"{:02}:{:02}", rc.ahrs.getWaypoint1ETESec() / 3600, rc.ahrs.getWaypoint1ETESec() / 60 % 60)
-					: L"--:--"
+					? std::format("{:02}:{:02}", rc.ahrs.getWaypoint1ETESec() / 3600, rc.ahrs.getWaypoint1ETESec() / 60 % 60)
+					: "--:--"
 				);
 			}
 		}
 		// Pizda
 		else {
-			renderer->renderFilledCircle(
+			renderer->fillCircle(
 			   center,
 			   compassRadius,
 			   &Theme::bgRed1
 			);
 
-			const auto text = rc.ahrs.getState() == AHRSState::coldAndDark ? L"AHRS ALIGN" : L"GNSS PRIMARY LOST";
+			const auto text = rc.ahrs.getState() == AHRSState::coldAndDark ? "AHRS ALIGN" : "GNSS PRIMARY LOST";
 
-			renderer->renderString(
+			renderer->putText(
 				Point(
 					center.getX() - Theme::fontBig.getWidth(text) / 2,
-					center.getY() - Theme::fontBig.getHeight() / 2
+					center.getY() - Theme::fontBig.getLineHeight() / 2
 				),
 				&Theme::fontBig,
 				&Theme::yellow,
@@ -734,20 +749,20 @@ namespace pizda {
 		}
 	}
 
-	void PFDPage::renderField(Renderer* renderer, const Point& point, const std::wstring_view text1, const std::wstring_view text2) {
+	void PFDPage::renderField(Renderer* renderer, const Point& point, const std::string_view text1, const std::string_view text2) {
 		constexpr static uint8_t spacing = 1;
 
-		renderer->renderString(
+		renderer->putText(
 			Point(
 				point.getX() - Theme::fontNormal.getWidth(text1) / 2,
-				point.getY() - Theme::fontNormal.getHeight() - spacing / 2
+				point.getY() - Theme::fontNormal.getLineHeight() - spacing / 2
 			),
 			&Theme::fontNormal,
 			&Theme::fg5,
 			text1
 		);
 
-		renderer->renderString(
+		renderer->putText(
 			Point(
 				point.getX() - Theme::fontNormal.getWidth(text2) / 2,
 				point.getY() + spacing / 2
@@ -758,13 +773,13 @@ namespace pizda {
 		);
 	}
 
-	void PFDPage::onRender(Renderer* renderer, const Bounds& bounds) {
+	void PFDPage::onRender(Renderer* renderer, const Rectangle& bounds) {
 		auto& rc = RC::getInstance();
 		const auto center = bounds.getCenter();
 		const auto speed = rc.speedKt;
 		const auto altitude = rc.altitudeFt;
 
-		const auto sidebarBounds = Bounds(
+		const auto sidebarBounds = Rectangle(
 			bounds.getX(),
 			center.getY() - sidebarHeight / 2,
 			bounds.getWidth(),
@@ -784,8 +799,8 @@ namespace pizda {
 		// Vertical panels
 		{
 			// Top
-			renderer->renderFilledRectangle(
-				Bounds(
+			renderer->fillRectangle(
+				Rectangle(
 					bounds.getX(),
 					bounds.getY(),
 					bounds.getWidth(),
@@ -795,8 +810,8 @@ namespace pizda {
 			);
 
 			// Bottom
-			renderer->renderFilledRectangle(
-				Bounds(
+			renderer->fillRectangle(
+				Rectangle(
 					bounds.getX(),
 					sidebarBounds.getY2() + 1 + sidebarUnderlayHeight,
 					bounds.getWidth(),
@@ -809,8 +824,8 @@ namespace pizda {
 		// Underlays
 		{
 			// Top
-			renderer->renderFilledRectangle(
-				Bounds(
+			renderer->fillRectangle(
+				Rectangle(
 					sidebarBounds.getX(),
 					sidebarBounds.getY() - sidebarUnderlayHeight,
 					sidebarBounds.getWidth(),
@@ -820,8 +835,8 @@ namespace pizda {
 			);
 
 			// Bottom
-			renderer->renderFilledRectangle(
-				Bounds(
+			renderer->fillRectangle(
+				Rectangle(
 					sidebarBounds.getX(),
 					sidebarBounds.getY2() + 1,
 					sidebarBounds.getWidth(),
@@ -843,10 +858,10 @@ namespace pizda {
 
 			const auto bg = rc.ahrs.getState() == AHRSState::aligned ? &Theme::bg2 : &Theme::bgRed2;
 			const auto fg = rc.ahrs.getState() == AHRSState::aligned ? &Theme::fg1 : &Theme::fgRed1;
-			const auto text = rc.ahrs.getState() == AHRSState::aligned ? std::format(L"{:03}", static_cast<int16_t>(rc.courseDeg)) : L"---";
+			const auto text = rc.ahrs.getState() == AHRSState::aligned ? std::format("{:03}", static_cast<int16_t>(rc.courseDeg)) : "---";
 
-			renderer->renderFilledRectangle(
-				Bounds(
+			renderer->fillRectangle(
+				Rectangle(
 					center.getX() - courseWidth / 2,
 					bounds.getY(),
 					courseWidth,
@@ -856,10 +871,10 @@ namespace pizda {
 				bg
 			);
 
-			renderer->renderString(
+			renderer->putText(
 				Point(
 					center.getX() - Theme::fontBig.getWidth(text) / 2,
-					courseHeight / 2 - Theme::fontBig.getHeight() / 2 - 2
+					courseHeight / 2 - Theme::fontBig.getLineHeight() / 2 - 2
 				),
 				&Theme::fontBig,
 				fg,
@@ -874,10 +889,10 @@ namespace pizda {
 
 			const auto bg = rc.ahrs.haveTime() ? &Theme::bg2 : &Theme::bgRed2;
 			const auto fg = rc.ahrs.haveTime() ? &Theme::fg1 : &Theme::fgRed1;
-			const auto text = rc.ahrs.haveTime() ? std::format(L"{:02}{:02}Z", rc.ahrs.getTimeHours(), rc.ahrs.getTimeMinutes()) : L"----Z";
+			const auto text = rc.ahrs.haveTime() ? std::format("{:02}{:02}Z", rc.ahrs.getTimeHours(), rc.ahrs.getTimeMinutes()) : "----Z";
 
-			renderer->renderFilledRectangle(
-				Bounds(
+			renderer->fillRectangle(
+				Rectangle(
 					center.getX() - timeWidth / 2,
 					bounds.getY2() - sidebarWidth - 5 + 1,
 					timeWidth,
@@ -886,10 +901,10 @@ namespace pizda {
 				bg
 			);
 
-			renderer->renderString(
+			renderer->putText(
 				Point(
 					center.getX() - Theme::fontBig.getWidth(text) / 2,
-					bounds.getY2() - timeHeight / 2 - Theme::fontBig.getHeight() / 2 + 3
+					bounds.getY2() - timeHeight / 2 - Theme::fontBig.getLineHeight() / 2 + 3
 				),
 				&Theme::fontBig,
 				fg,
@@ -915,38 +930,44 @@ namespace pizda {
 				bounds.getY() + 16
 			);
 
-			renderer->renderImage(
-				position,
-				&resources::Images::satellite
+			renderer->putImage(
+				Rectangle(
+					Point(
+						center.getX() - 59,
+						bounds.getY() + 16
+					),
+					Images::satellite.getSize()
+				),
+				&Images::satellite
 			);
 
-			renderer->renderString(
+			renderer->putText(
 				Point(
-					position.getX() + resources::Images::satellite.getSize().getWidth() + 5,
-					position.getY() + resources::Images::satellite.getSize().getHeight() / 2 - Theme::fontNormal.getHeight() / 2 + 5
+					position.getX() + Images::satellite.getSize().getWidth() + 5,
+					position.getY() + Images::satellite.getSize().getHeight() / 2 - Theme::fontNormal.getLineHeight() / 2 + 5
 				),
 				&Theme::fontNormal,
 				&Theme::fg3,
-				std::to_wstring(rc.ahrs.getSatellitesCount())
+				std::to_string(rc.ahrs.getSatellitesCount())
 			);
 		}
 
 		// Battery
 		{
-			const auto batteryBounds = Bounds(
+			const auto batteryBounds = Rectangle(
 				center.getX() + 40,
 				bounds.getY() + 19,
 				15,
 				8
 			);
 
-			renderer->renderRectangle(
+			renderer->fillRectangle(
 				batteryBounds,
 				&Theme::bg6
 			);
 
-			renderer->renderFilledRectangle(
-				Bounds(
+			renderer->fillRectangle(
+				Rectangle(
 					batteryBounds.getX() + 1,
 					batteryBounds.getY() + 1,
 					(batteryBounds.getWidth() - 2) * 8 / 10,
@@ -955,8 +976,8 @@ namespace pizda {
 				&Theme::good
 			);
 
-			renderer->renderRectangle(
-				Bounds(
+			renderer->fillRectangle(
+				Rectangle(
 					batteryBounds.getX2() + 1,
 					batteryBounds.getYCenter() - 1,
 					3,
@@ -984,8 +1005,8 @@ namespace pizda {
 					? static_cast<int16_t>(incrementMagnitude)
 					: static_cast<int16_t>(-incrementMagnitude);
 
-				rc.settings.nav.waypoint1CourseDeg = static_cast<uint16_t>(normalizeAngle360(static_cast<int32_t>(rc.settings.nav.waypoint1CourseDeg) + incrementValue));
-				rc.settings.nav.scheduleWrite();
+				rc.settings.nav.waypoint1CourseDeg = static_cast<uint16_t>(Math::normalizeAngleDeg360(static_cast<int32_t>(rc.settings.nav.waypoint1CourseDeg) + incrementValue));
+				rc.settings.nav.writeLater();
 
 				invalidate();
 

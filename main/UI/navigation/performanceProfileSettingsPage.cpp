@@ -7,13 +7,13 @@ namespace pizda {
 	PerformanceProfileMenuItem::PerformanceProfileMenuItem(const SettingsNavPerformanceProfile performanceProfile) : performanceProfile(performanceProfile) {
 		switch (performanceProfile) {
 			case SettingsNavPerformanceProfile::onFoot:
-				setTitle(L"On foot");
+				setTitle("On foot");
 				break;
 			case SettingsNavPerformanceProfile::cycling:
-				setTitle(L"Cycling");
+				setTitle("Cycling");
 				break;
 			case SettingsNavPerformanceProfile::diamondDA40:
-				setTitle(L"Diamond DA-40");
+				setTitle("Diamond DA-40");
 				break;
 		}
 	}
@@ -25,7 +25,7 @@ namespace pizda {
 	void PerformanceProfileMenuItem::onSelectionRequested() {
 		auto& rc = RC::getInstance();
 		rc.settings.nav.performanceProfile = performanceProfile;
-		rc.settings.nav.scheduleWrite();
+		rc.settings.nav.writeLater();
 
 		rc.updatePerformanceProfileFromSettings();
 
@@ -33,7 +33,7 @@ namespace pizda {
 	}
 
 	PerformanceProfileSettingsPage::PerformanceProfileSettingsPage() {
-		title.setText(L"Performance profile");
+		title.setText("Performance profile");
 
 		menu.addItem(&footItem);
 		menu.addItem(&cyclingItem);

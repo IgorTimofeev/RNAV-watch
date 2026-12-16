@@ -1,7 +1,8 @@
 #pragma once
 
-#include <YOBA/main.h>
-#include "YOBA/UI.h"
+#include <YOBA/Core.hpp>
+#include <YOBA/UI.hpp>
+#include <YOBA/Hardware.hpp>
 
 namespace pizda {
 	using namespace YOBA;

@@ -2,8 +2,8 @@
 <project version="4">
   <component name="VcsDirectoryMappings">
     <mapping directory="" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/components/CPP-units-of-measurement" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/components/ESP-IDF-NVS-extensions" vcs="Git" />
     <mapping directory="$PROJECT_DIR$/components/YOBA" vcs="Git" />
-    <mapping directory="$PROJECT_DIR$/components/YOBANVS" vcs="Git" />
-    <mapping directory="$PROJECT_DIR$/components/YOBAUnits" vcs="Git" />
   </component>
 </project>

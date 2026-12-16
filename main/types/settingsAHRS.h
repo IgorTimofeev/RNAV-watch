@@ -1,6 +1,6 @@
 #pragma once
 
-#include <YOBANVS/main.h>
+#include <NVSSettings.hpp>
 
 namespace pizda {
 	using namespace YOBA;
@@ -14,28 +14,28 @@ namespace pizda {
 			bool simulation = false;
 
 		protected:
-			const char* getNVSNamespace() override {
+			const char* getNamespace() override {
 				return "ahrs";
 			}
 
 			void onRead(const NVSStream& stream) override {
-				updatingIntervalMs = stream.getUint16(_updatingIntervalMs, 1'000);
+				updatingIntervalMs = stream.readUint16(_updatingIntervalMs, 1'000);
 
-				GPS = stream.getBool(_GPS, true);
-				BeiDou = stream.getBool(_BDS, true);
-				GLONASS = stream.getBool(_GLONASS, true);
+				GPS = stream.readBool(_GPS, true);
+				BeiDou = stream.readBool(_BDS, true);
+				GLONASS = stream.readBool(_GLONASS, true);
 
-				simulation = stream.getBool(_simulation, false);
+				simulation = stream.readBool(_simulation, false);
 			}
 
 			void onWrite(const NVSStream& stream) override {
-				stream.setUint16(_updatingIntervalMs, updatingIntervalMs);
+				stream.writeUint16(_updatingIntervalMs, updatingIntervalMs);
 
-				stream.setBool(_GPS, GPS);
-				stream.setBool(_BDS, BeiDou);
-				stream.setBool(_GLONASS, GLONASS);
+				stream.writeBool(_GPS, GPS);
+				stream.writeBool(_BDS, BeiDou);
+				stream.writeBool(_GLONASS, GLONASS);
 
-				stream.setBool(_simulation, simulation);
+				stream.writeBool(_simulation, simulation);
 			}
 
 		private:

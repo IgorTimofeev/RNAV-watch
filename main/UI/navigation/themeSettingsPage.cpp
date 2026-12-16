@@ -5,7 +5,7 @@
 
 namespace pizda {
 	ThemeMenuItem::ThemeMenuItem(const SettingsInterfaceTheme theme): theme(theme) {
-		setTitle(theme == SettingsInterfaceTheme::dark ? L"Dark" : L"Bright");
+		setTitle(theme == SettingsInterfaceTheme::dark ? "Dark" : "Bright");
 	}
 
 	bool ThemeMenuItem::isSelected() const {
@@ -15,7 +15,7 @@ namespace pizda {
 	void ThemeMenuItem::onSelectionRequested() {
 		auto& rc = RC::getInstance();
 		rc.settings.interface.theme = theme;
-		rc.settings.interface.scheduleWrite();
+		rc.settings.interface.writeLater();
 
 		rc.updateThemeFromSettings();
 
@@ -23,7 +23,7 @@ namespace pizda {
 	}
 
 	ThemeSettingsPage::ThemeSettingsPage() {
-		title.setText(L"Theme");
+		title.setText("Theme");
 
 		menu.addItem(&darkItem);
 		menu.addItem(&brightItem);

@@ -2,18 +2,18 @@
 
 #include "hardware/korryButton.h"
 #include "rc.h"
-#include "resources/images.h"
+#include "Resources/Images.hpp"
 
 namespace pizda {
 	MenuItem::MenuItem() {
 		setHeight(height);
 	}
 
-	void MenuItem::setTitle(const std::wstring_view value) {
+	void MenuItem::setTitle(const std::string_view value) {
 		title = value;
 	}
 
-	std::wstring_view MenuItem::getTitle() const {
+	std::string_view MenuItem::getTitle() const {
 		return title;
 	}
 
@@ -39,7 +39,7 @@ namespace pizda {
 
 	void MenuItem::setBackStyle() {
 		setSecondaryColors();
-		setTitle(L"Back");
+		setTitle("Back");
 	}
 
 	const Color* MenuItem::getActiveBackgroundColor() const {
@@ -50,7 +50,7 @@ namespace pizda {
 		this->activeBackgroundColor = value;
 	}
 
-	void MenuItem::onRender(Renderer* renderer, const Bounds& bounds) {
+	void MenuItem::onRender(Renderer* renderer, const Rectangle& bounds) {
 		renderSelectionBackground(renderer, bounds);
 		renderTitleOnCenter(renderer, bounds);
 	}
@@ -62,17 +62,17 @@ namespace pizda {
 		onKorryEvent(reinterpret_cast<KorryEvent*>(event));
 	}
 
-	void MenuItem::renderSelectionBackground(Renderer* renderer, const Bounds& bounds) const {
+	void MenuItem::renderSelectionBackground(Renderer* renderer, const Rectangle& bounds) const {
 		if (isActive()) {
-			renderer->renderFilledRectangle(bounds, 2, getActiveBackgroundColor());
+			renderer->fillRectangle(bounds, 2, getActiveBackgroundColor());
 		}
 	}
 
-	void MenuItem::renderTitleOnCenter(Renderer* renderer, const Bounds& bounds) const {
-		renderer->renderString(
+	void MenuItem::renderTitleOnCenter(Renderer* renderer, const Rectangle& bounds) const {
+		renderer->putText(
 			Point(
 				bounds.getXCenter() - Theme::fontNormal.getWidth(getTitle()) / 2,
-				bounds.getYCenter() - Theme::fontNormal.getHeight() / 2
+				bounds.getYCenter() - Theme::fontNormal.getLineHeight() / 2
 			),
 			&Theme::fontNormal,
 			isActive() ? getActiveTitleColor() : getDefaultTitleColor(),
@@ -80,10 +80,10 @@ namespace pizda {
 		);
 	}
 
-	void MenuItem::renderSideIndicator(Renderer* renderer, const Bounds& bounds, const Color* color) {
+	void MenuItem::renderSideIndicator(Renderer* renderer, const Rectangle& bounds, const Color* color) {
 		constexpr static uint8_t radius = 2;
 
-		renderer->renderFilledCircle(
+		renderer->fillCircle(
 			Point(
 				bounds.getX2() - radius / 2 - 10,
 				bounds.getYCenter() - radius / 2
@@ -122,7 +122,7 @@ namespace pizda {
 		}
 	}
 
-	void BoolMenuItem::onRender(Renderer* renderer, const Bounds& bounds) {
+	void BoolMenuItem::onRender(Renderer* renderer, const Rectangle& bounds) {
 		renderSelectionBackground(renderer, bounds);
 		renderTitleOnCenter(renderer, bounds);
 		renderSideIndicator(renderer, bounds, getValue() ? &Theme::good : &Theme::bg4);
@@ -135,7 +135,7 @@ namespace pizda {
 	}
 
 	// List
-	void ListMenuItem::onRender(Renderer* renderer, const Bounds& bounds) {
+	void ListMenuItem::onRender(Renderer* renderer, const Rectangle& bounds) {
 		renderSelectionBackground(renderer, bounds);
 		renderTitleOnCenter(renderer, bounds);
 
@@ -153,15 +153,15 @@ namespace pizda {
 		input = callback;
 	}
 
-	std::wstring InputMenuItem::getSuffix() const {
+	std::string InputMenuItem::getSuffix() const {
 		return suffix;
 	}
 
-	void InputMenuItem::setSuffix(const std::wstring& value) {
+	void InputMenuItem::setSuffix(const std::string& value) {
 		this->suffix = value;
 	}
 
-	void InputMenuItem::onRender(Renderer* renderer, const Bounds& bounds) {
+	void InputMenuItem::onRender(Renderer* renderer, const Rectangle& bounds) {
 		renderSelectionBackground(renderer, bounds);
 
 		const auto titleWidth = Theme::fontNormal.getWidth(getTitle());
@@ -171,12 +171,12 @@ namespace pizda {
 		// Title
 		auto pos = Point(
 			bounds.getXCenter() - (titleWidth + textWidth + suffixWidth) / 2,
-			bounds.getYCenter() - Theme::fontNormal.getHeight() / 2
+			bounds.getYCenter() - Theme::fontNormal.getLineHeight() / 2
 		);
 
 		const auto titleColor = isActive() ? getActiveTitleColor() : getDefaultTitleColor();
 
-		renderer->renderString(
+		renderer->putText(
 			pos,
 			&Theme::fontNormal,
 			titleColor,
@@ -186,7 +186,7 @@ namespace pizda {
 		// Text
 		pos.setX(pos.getX() + titleWidth);
 
-		renderer->renderString(
+		renderer->putText(
 			pos,
 			&Theme::fontNormal,
 			isActive() ? &Theme::bg6 : &Theme::fg6,
@@ -197,7 +197,7 @@ namespace pizda {
 		if (!suffix.empty()) {
 			pos.setX(pos.getX() + textWidth);
 
-			renderer->renderString(
+			renderer->putText(
 				pos,
 				&Theme::fontNormal,
 				titleColor,
@@ -215,7 +215,7 @@ namespace pizda {
 
 		keyboard->setText(getText());
 
-		keyboard->setOnInputFinished([this](const std::wstring_view text) {
+		keyboard->setOnInputFinished([this](const std::string_view text) {
 			setText(text);
 
 			if (input)
@@ -234,7 +234,7 @@ namespace pizda {
 
 	// Int
 	int32_t IntInputMenuItem::textToValue() const {
-		return std::wcstol(getText().data(), nullptr, 0);
+		return Text::tryParseInt32Or(getText().data());
 	}
 
 	void IntInputMenuItem::onKeyboardShown(WatchKeyboard* keyboard) {
@@ -243,7 +243,7 @@ namespace pizda {
 
 	// Float
 	float FloatInputMenuItem::textToValue() const {
-		return std::wcstof(getText().data(), nullptr);
+		return Text::tryParseFloatOr(getText().data());
 	}
 
 	void FloatInputMenuItem::onKeyboardShown(WatchKeyboard* keyboard) {
@@ -256,10 +256,12 @@ namespace pizda {
 		setScrollBarOffset(0);
 		setScrollBarThumbColor(&Theme::bg3);
 		setHorizontalScrollMode(ScrollMode::disabled);
-		setVerticalScrollMode(ScrollMode::computed);
+		setVerticalScrollMode(ScrollMode::enabledOnOverflow);
 
-		itemsLayout.setMargin({ 8, 0, 8, 0 });
-		itemsLayout.setSpacing(itemSpacing);
+		itemsLayoutTransform.setMargin({ 8, 0, 8, 0 });
+		itemsLayout.setLayoutTransform(&itemsLayoutTransform);
+
+		itemsLayout.setGap(itemSpacing);
 		*this += &itemsLayout;
 	}
 
@@ -290,7 +292,7 @@ namespace pizda {
 		invalidate();
 	}
 
-	void Menu::onEventBeforeChildren(Event* event) {
+	void Menu::onEventBeforeChild(Event* event) {
 		if (event->getTypeID() != KorryEvent::typeID)
 			return;
 

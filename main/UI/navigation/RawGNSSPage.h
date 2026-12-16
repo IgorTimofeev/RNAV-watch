@@ -1,7 +1,7 @@
 #pragma once
 
-#include <YOBA/main.h>
-#include <YOBA/UI.h>
+#include <YOBA/Core.hpp>
+#include <YOBA/UI.hpp>
 
 namespace pizda {
 	using namespace YOBA;
@@ -19,7 +19,7 @@ namespace pizda {
 
 		protected:
 			void onTick() override;
-			void onRender(Renderer* renderer, const Bounds& bounds) override;
+			void onRender(Renderer* renderer, const Rectangle& bounds) override;
 			void onEvent(Event* event) override;
 
 		private:

@@ -1,12 +1,10 @@
 #pragma once
 
-#include <YOBA/main.h>
-#include <YOBA/UI.h>
-#include <YOBA/resources/fonts/unscii16.h>
-#include <YOBA/resources/fonts/PIXY10Font.h>
-#include <YOBA/resources/fonts/Vaticanus8Font.h>
-#include <YOBA/resources/fonts/unscii8Font.h>
-#include <YOBA/resources/fonts/unscii8ThinFont.h>
+#include <YOBA/Core.hpp>
+#include <YOBA/UI.hpp>
+#include <YOBA/resources/fonts/Unscii16Font.hpp>
+#include <YOBA/resources/fonts/PIXY10Font.hpp>
+#include <YOBA/resources/fonts/Vaticanus8Font.hpp>
 
 namespace pizda {
 	using namespace YOBA;
@@ -53,9 +51,9 @@ namespace pizda {
 			static RGB565Color speedBarYellow;
 			static RGB565Color speedBarRed;
 
-			static const unscii8ThinFont fontBig;
-			static const PIXY10Font fontNormal;
-			static const Vaticanus8Font fontSmall;
+			constexpr static Unscii16Font fontBig {};
+			constexpr static PIXY10Font fontNormal {};
+			constexpr static Vaticanus8Font fontSmall {};
 
 			static void setDark();
 			static void setBright();

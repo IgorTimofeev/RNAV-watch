@@ -1,10 +1,10 @@
-#include "chronoPage.h"
-
 #include <format>
+#include <Units.hpp>
+
+#include "chronoPage.h"
 #include "rc.h"
 #include "UI/theme.h"
 #include "UI/navigation/routes.h"
-#include "utils/string.h"
 
 namespace pizda {
 	ChronoPageTimerState ChronoPage::timerState = ChronoPageTimerState::zero;
@@ -16,7 +16,7 @@ namespace pizda {
 		invalidate();
 	}
 
-	void ChronoPage::onRender(Renderer* renderer, const Bounds& bounds) {
+	void ChronoPage::onRender(Renderer* renderer, const Rectangle& bounds) {
 		auto& rc = RC::getInstance();
 
 		const auto center = bounds.getCenter();
@@ -43,21 +43,21 @@ namespace pizda {
 			const auto lineVecTo = lineVecNorm * static_cast<float>(minuteLineRadius);
 			const auto lineVecFrom = lineVecTo - lineVecNorm * lineLength;
 
-			renderer->renderLine(
+			renderer->strokeLine(
 				center + static_cast<Point>(lineVecFrom),
 				center + static_cast<Point>(lineVecTo),
 				isBig ? &Theme::purple1 : &Theme::purple2
 			);
 
 			if (isBig) {
-				const auto text = std::format(L"{:02}", minute);
+				const auto text = std::format("{:02}", minute);
 				const auto textWidth = Theme::fontNormal.getWidth(text);
 				const auto textPos = center + static_cast<Point>(lineVecFrom - lineVecNorm * minuteLineTextCenterMargin);
 
-				renderer->renderString(
+				renderer->putText(
 					Point(
 						textPos.getX() - textWidth / 2,
-						textPos.getY() - Theme::fontNormal.getHeight() / 2
+						textPos.getY() - Theme::fontNormal.getLineHeight() / 2
 					),
 					&Theme::fontNormal,
 					&Theme::purple1,
@@ -72,20 +72,20 @@ namespace pizda {
 			const auto lineVecTo = lineVecNorm * static_cast<float>(hourLineRadius);
 			const auto lineVecFrom = lineVecTo - lineVecNorm * hourLineLength;
 
-			renderer->renderLine(
+			renderer->strokeLine(
 				center + static_cast<Point>(lineVecFrom),
 				center + static_cast<Point>(lineVecTo),
 				&Theme::fg5
 			);
 
-			const auto text = hour == 0 ? L"24" : std::to_wstring(hour);
+			const auto text = hour == 0 ? "24" : std::to_string(hour);
 			const auto textWidth = Theme::fontNormal.getWidth(text);
 			const auto textPos = center + static_cast<Point>(lineVecTo + lineVecNorm * hourLineTextCenterMargin);
 
-			renderer->renderString(
+			renderer->putText(
 				Point(
 					textPos.getX() - textWidth / 2,
-					textPos.getY() - Theme::fontNormal.getHeight() / 2
+					textPos.getY() - Theme::fontNormal.getLineHeight() / 2
 				),
 				&Theme::fontNormal,
 				&Theme::fg1,
@@ -95,11 +95,11 @@ namespace pizda {
 
 		// Hands
 		const auto renderHand = [renderer, &center](const uint8_t radiusTo, const uint16_t length, const Color* color, const uint8_t thickness, const float value01) {
-			const auto lineVecNorm = Vector2F(0, -1).rotate(value01 * std::numbers::pi_v<float> * 2);
+			const auto lineVecNorm = Vector2F(0, -1).rotate(value01 * std::numbers::pi_v<float> * 2.0f);
 			const auto lineVecTo = lineVecNorm * radiusTo;
 			const auto lineVecFrom = lineVecTo - lineVecNorm * length;
 
-			renderer->renderLine(
+			renderer->strokeLine(
 				center + static_cast<Point>(lineVecFrom),
 				center + static_cast<Point>(lineVecTo),
 				color,
@@ -115,10 +115,10 @@ namespace pizda {
 			constexpr static uint8_t spacingSmall = 0;
 			constexpr static uint8_t spacingBig = 7;
 
-			auto y = center.getY() - ((Theme::fontNormal.getHeight() + spacingSmall + Theme::fontNormal.getHeight(2)) * 2 + spacingBig) / 2;
+			auto y = center.getY() - ((Theme::fontNormal.getLineHeight() + spacingSmall + Theme::fontNormal.getLineHeight(2)) * 2 + spacingBig) / 2;
 
-			const auto renderDomAndSub = [renderer, &center, &y](const std::wstring_view title, const std::wstring_view text) {
-				renderer->renderString(
+			const auto renderDomAndSub = [renderer, &center, &y](const std::string_view title, const std::string_view text) {
+				renderer->putText(
 					Point(
 						center.getX() - Theme::fontNormal.getWidth(title) / 2,
 						y
@@ -128,20 +128,20 @@ namespace pizda {
 					title
 				);
 
-				y += Theme::fontNormal.getHeight() + spacingSmall;
+				y += Theme::fontNormal.getLineHeight() + spacingSmall;
 
-				renderer->renderString(
+				renderer->putText(
 					Point(
-						center.getX() - Theme::fontNormal.getWidth(text, 2) / 2,
+						center.getX() - Theme::fontNormal.getWidth(2, text) / 2,
 						y
 					),
 					&Theme::fontNormal,
+					2,
 					&Theme::fg1,
-					text,
-					2
+					text
 				);
 
-				y += Theme::fontNormal.getHeight(2) + spacingBig;
+				y += Theme::fontNormal.getLineHeight(2) + spacingBig;
 			};
 
 			// Time
@@ -169,8 +169,8 @@ namespace pizda {
 				}
 
 				renderDomAndSub(
-					timerView ? L"Timer" : L"Uptime",
-					std::format(L"{:02}:{:02}:{:02}", timeUs / 3600'000'000, timeUs / 60'000'000 % 60, timeUs / 1'000'000 % 60)
+					timerView ? "Timer" : "Uptime",
+					std::format("{:02}:{:02}:{:02}", timeUs / 3600'000'000, timeUs / 60'000'000 % 60, timeUs / 1'000'000 % 60)
 				);
 			}
 
@@ -199,8 +199,8 @@ namespace pizda {
 				}
 
 				renderDomAndSub(
-					timerView ? L"Distance" : L"Total dist",
-					std::format(L"{:.1f} nm", Units::convertDistance(distanceM, DistanceUnit::meter, DistanceUnit::nauticalMile))
+					timerView ? "Distance" : "Total dist",
+					std::format("{:.1f} nm", Units::convertDistance(distanceM, DistanceUnit::meter, DistanceUnit::nauticalMile))
 				);
 			}
 		}

@@ -1,7 +1,7 @@
 #pragma once
 
-#include <YOBA/main.h>
-#include <YOBA/UI.h>
+#include <YOBA/Core.hpp>
+#include <YOBA/UI.hpp>
 
 #include "UI/navigation/page.h"
 
@@ -15,7 +15,7 @@ namespace pizda {
 			static uint16_t getLastWaypointIndex();
 
 		protected:
-			void onRender(Renderer* renderer, const Bounds& bounds) override;
+			void onRender(Renderer* renderer, const Rectangle& bounds) override;
 			void onKorryEvent(KorryEvent* event) override;
 
 		private:

@@ -1,8 +1,0 @@
-dependencies:
-  YOBA:
-    path: ../components/YOBA
-    #git: https://github.com/IgorTimofeev/YOBA.git
-  YOBAUnits:
-    path: ../components/YOBAUnits
-  YOBANVS:
-    path: ../components/YOBANVS

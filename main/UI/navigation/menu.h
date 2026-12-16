@@ -1,7 +1,7 @@
 #pragma once
 
-#include <YOBA/main.h>
-#include <YOBA/UI.h>
+#include <YOBA/Core.hpp>
+#include <YOBA/UI.hpp>
 
 #include "hardware/korryButton.h"
 #include "UI/navigation/route.h"
@@ -21,8 +21,8 @@ namespace pizda {
 			constexpr static uint8_t height = 20;
 			constexpr static uint8_t textMargin = 10;
 
-			void setTitle(std::wstring_view value);
-			std::wstring_view getTitle() const;
+			void setTitle(std::string_view value);
+			std::string_view getTitle() const;
 
 			const Color* getActiveBackgroundColor() const;
 			void setActiveBackgroundColor(const Color* value);
@@ -37,15 +37,15 @@ namespace pizda {
 			void setBackStyle();
 
 		protected:
-			void onRender(Renderer* renderer, const Bounds& bounds) override;
+			void onRender(Renderer* renderer, const Rectangle& bounds) override;
 			void onEvent(Event* event) override;
-			void renderSelectionBackground(Renderer* renderer, const Bounds& bounds) const;
-			void renderTitleOnCenter(Renderer* renderer, const Bounds& bounds) const;
-			static void renderSideIndicator(Renderer* renderer, const Bounds& bounds, const Color* color);
+			void renderSelectionBackground(Renderer* renderer, const Rectangle& bounds) const;
+			void renderTitleOnCenter(Renderer* renderer, const Rectangle& bounds) const;
+			static void renderSideIndicator(Renderer* renderer, const Rectangle& bounds, const Color* color);
 			virtual void onKorryEvent(KorryEvent* event);
 
 		private:
-			std::wstring title {};
+			std::string title {};
 
 			const Color* activeBackgroundColor = &Theme::fg1;
 
@@ -112,13 +112,13 @@ namespace pizda {
 
 	class BoolMenuItem : public ValueMenuItem<bool> {
 		protected:
-			void onRender(Renderer* renderer, const Bounds& bounds) override;
+			void onRender(Renderer* renderer, const Rectangle& bounds) override;
 			void onKorryEvent(KorryEvent* event) override;
 	};
 
 	class ListMenuItem : public MenuItem {
 		protected:
-			void onRender(Renderer* renderer, const Bounds& bounds) override;
+			void onRender(Renderer* renderer, const Rectangle& bounds) override;
 			void onKorryEvent(KorryEvent* event) override;
 
 			virtual bool isSelected() const = 0;
@@ -128,16 +128,16 @@ namespace pizda {
 	class InputMenuItem : public virtual MenuItem, public TextElement {
 		public:
 			void setOnInput(const std::function<void()>& callback);
-			std::wstring getSuffix() const;
-			void setSuffix(const std::wstring& value);
+			std::string getSuffix() const;
+			void setSuffix(const std::string& value);
 
 		protected:
-			void onRender(Renderer* renderer, const Bounds& bounds) override;
+			void onRender(Renderer* renderer, const Rectangle& bounds) override;
 			void onKorryEvent(KorryEvent* event) override;
 			virtual void onKeyboardShown(WatchKeyboard* keyboard) = 0;
 
 		private:
-			std::wstring suffix = L"";
+			std::string suffix = "";
 			std::function<void()> input = nullptr;
 	};
 
@@ -163,7 +163,7 @@ namespace pizda {
 
 	template <typename T>
 	void ValueInputMenuItem<T>::setValue(T value) {
-		this->setText(std::to_wstring(value));
+		this->setText(std::to_string(value));
 	}
 
 	template <typename T>
@@ -212,10 +212,12 @@ namespace pizda {
 			void setSelectedIndex(uint16_t value);
 
 		protected:
-			void onEventBeforeChildren(Event* event) override;
+			void onEventBeforeChild(Event* event) override;
 
 		private:
 			uint16_t selectedIndex = 0;
+
+			MarginTransform itemsLayoutTransform {};
 			StackLayout itemsLayout {};
 
 			void updateItemsFromSelection() const;

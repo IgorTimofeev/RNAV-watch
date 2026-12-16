@@ -1,6 +1,6 @@
 #pragma once
 
-#include <YOBANVS/main.h>
+#include <NVSSettings.hpp>
 
 namespace pizda {
 	using namespace YOBA;
@@ -21,24 +21,24 @@ namespace pizda {
 			uint16_t minimumsFt = 0;
 
 		protected:
-			const char* getNVSNamespace() override {
+			const char* getNamespace() override {
 				return "pfd";
 			}
 
 			void onRead(const NVSStream& stream) override {
-				scale = static_cast<SettingsPFDScale>(stream.getUint8(_scale, static_cast<uint8_t>(SettingsPFDScale::bike)));
-				speedKt = stream.getUint16(_speedKt, 10);
-				altitudeFt = stream.getUint16(_altitudeFt, 120);
-				pressureHPA = stream.getUint16(_pressureHPA, 1013);
-				minimumsFt = stream.getUint16(_minimumsFt, 150);
+				scale = static_cast<SettingsPFDScale>(stream.readUint8(_scale, static_cast<uint8_t>(SettingsPFDScale::bike)));
+				speedKt = stream.readUint16(_speedKt, 10);
+				altitudeFt = stream.readUint16(_altitudeFt, 120);
+				pressureHPA = stream.readUint16(_pressureHPA, 1013);
+				minimumsFt = stream.readUint16(_minimumsFt, 150);
 			}
 
 			void onWrite(const NVSStream& stream) override {
-				stream.setUint8(_scale, static_cast<uint8_t>(scale));
-				stream.setUint16(_speedKt, speedKt);
-				stream.setUint16(_altitudeFt, altitudeFt);
-				stream.setUint16(_pressureHPA, pressureHPA);
-				stream.setUint16(_minimumsFt, minimumsFt);
+				stream.writeUint8(_scale, static_cast<uint8_t>(scale));
+				stream.writeUint16(_speedKt, speedKt);
+				stream.writeUint16(_altitudeFt, altitudeFt);
+				stream.writeUint16(_pressureHPA, pressureHPA);
+				stream.writeUint16(_minimumsFt, minimumsFt);
 			}
 
 		private:

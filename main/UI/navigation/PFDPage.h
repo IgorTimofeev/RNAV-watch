@@ -1,7 +1,7 @@
 #pragma once
 
-#include <YOBA/main.h>
-#include <YOBA/UI.h>
+#include <YOBA/Core.hpp>
+#include <YOBA/UI.hpp>
 
 namespace pizda {
 	using namespace YOBA;
@@ -11,7 +11,7 @@ namespace pizda {
 
 		protected:
 			void onTick() override;
-			void onRender(Renderer* renderer, const Bounds& bounds) override;
+			void onRender(Renderer* renderer, const Rectangle& bounds) override;
 			void onEvent(Event* event) override;
 
 		private:
@@ -88,21 +88,21 @@ namespace pizda {
 			constexpr static uint8_t speedBugLineWidth = 4;
 			constexpr static uint8_t speedBugTextMargin = 2;
 
-			void renderSpeedLines(Renderer* renderer, const Bounds& sidebarBounds, const Point& center, float value) const;
-			void renderAltitudeLines(Renderer* renderer, const Bounds& sidebarBounds, const Point& center, float value) const;
+			void renderSpeedLines(Renderer* renderer, const Rectangle& sidebarBounds, const Point& center, float value) const;
+			void renderAltitudeLines(Renderer* renderer, const Rectangle& sidebarBounds, const Point& center, float value) const;
 
 			static void renderTrendArrow(Renderer* renderer, const Point& center, float trend, float radPerTrendUnit, float offsetRad);
-			static void renderUnderlayText(Renderer* renderer, int32_t x, int32_t y, const Color* color, std::wstring_view text);
+			static void renderUnderlayText(Renderer* renderer, int32_t x, int32_t y, const Color* color, std::string_view text);
 			static void renderSpeedBars(Renderer* renderer, const Point& center, float value);
-			static void renderSpeedValue(Renderer* renderer, const Bounds& sidebarBounds, const Point& center, float value);
-			static void renderSpeedUnderlayText(Renderer* renderer, const Bounds& sidebarBounds);
+			static void renderSpeedValue(Renderer* renderer, const Rectangle& sidebarBounds, const Point& center, float value);
+			static void renderSpeedUnderlayText(Renderer* renderer, const Rectangle& sidebarBounds);
 			static void renderSpeedTrendArrow(Renderer* renderer, const Point& center);
 			static void renderSpeedBugs(Renderer* renderer, const Point& center, float value);
-			static void renderAltitudeMinimums(Renderer* renderer, const Bounds& sidebarBounds, const Point& center, float value);
-			static void renderAltitudeValue(Renderer* renderer, const Bounds& sidebarBounds, const Point& center, float value);
-			static void renderAltitudeUnderlayText(Renderer* renderer, const Bounds& sidebarBounds);
+			static void renderAltitudeMinimums(Renderer* renderer, const Rectangle& sidebarBounds, const Point& center, float value);
+			static void renderAltitudeValue(Renderer* renderer, const Rectangle& sidebarBounds, const Point& center, float value);
+			static void renderAltitudeUnderlayText(Renderer* renderer, const Rectangle& sidebarBounds);
 			static void renderAltitudeTrendArrow(Renderer* renderer, const Point& center);
-			static void renderCompass(Renderer* renderer, const Bounds& bounds);
-			static void renderField(Renderer* renderer, const Point& point, std::wstring_view text1, std::wstring_view text2);
+			static void renderCompass(Renderer* renderer, const Rectangle& bounds);
+			static void renderField(Renderer* renderer, const Point& point, std::string_view text1, std::string_view text2);
 	};
 }

@@ -5,16 +5,16 @@
 
 namespace pizda {
 	FacePage::FacePage() {
-		title.setText(L"Theme");
+		title.setText("Theme");
 
 		auto& rc = RC::getInstance();
 
 		// PFD
-		PFDItem.setTitle(L"PFD");
+		PFDItem.setTitle("PFD");
 
 		PFDItem.setOnPress([&rc] {
 			rc.settings.interface.face = SettingsInterfaceFace::PFD;
-			rc.settings.interface.scheduleWrite();
+			rc.settings.interface.writeLater();
 
 			rc.setFaceRouteFromSettings();
 		});
@@ -22,11 +22,11 @@ namespace pizda {
 		menu.addItem(&PFDItem);
 
 		// Chrono
-		chronoItem.setTitle(L"Chrono");
+		chronoItem.setTitle("Chrono");
 
 		chronoItem.setOnPress([&rc] {
 			rc.settings.interface.face = SettingsInterfaceFace::chrono;
-			rc.settings.interface.scheduleWrite();
+			rc.settings.interface.writeLater();
 
 			rc.setFaceRouteFromSettings();
 		});
@@ -34,11 +34,11 @@ namespace pizda {
 		menu.addItem(&chronoItem);
 
 		// RAW GNSS
-		rawGNSSItem.setTitle(L"Raw GNSS");
+		rawGNSSItem.setTitle("Raw GNSS");
 
 		rawGNSSItem.setOnPress([&rc] {
 			rc.settings.interface.face = SettingsInterfaceFace::rawGNSS;
-			rc.settings.interface.scheduleWrite();
+			rc.settings.interface.writeLater();
 
 			rc.setFaceRouteFromSettings();
 		});

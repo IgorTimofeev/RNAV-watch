@@ -4,29 +4,28 @@
 #include "rc.h"
 #include "UI/theme.h"
 #include "UI/navigation/routes.h"
-#include "utils/string.h"
 
 namespace pizda {
 	void RawGNSSPage::onTick() {
 		invalidate();
 	}
 
-	void RawGNSSPage::onRender(Renderer* renderer, const Bounds& bounds) {
+	void RawGNSSPage::onRender(Renderer* renderer, const Rectangle& bounds) {
 		constexpr static uint8_t width = 140;
 		constexpr static uint8_t height = 140;
 
 		auto& rc = RC::getInstance();
 		auto pos = Point(bounds.getXCenter() - width / 2, bounds.getYCenter() - height / 2);
 
-		const auto renderLine = [renderer, &pos](const std::wstring_view text) {
-			renderer->renderString(
+		const auto renderLine = [renderer, &pos](const std::string_view text) {
+			renderer->putText(
 				pos,
 				&Theme::fontBig,
 				&Theme::fg1,
 				text
 			);
 
-			pos.setY(pos.getY() + Theme::fontBig.getHeight() + 1);
+			pos.setY(pos.getY() + Theme::fontBig.getLineHeight() + 1);
 		};
 
 		switch (mode) {
@@ -34,14 +33,15 @@ namespace pizda {
 				const auto rx = rc.ahrs.getRXData();
 
 				if (!rx.empty()) {
-					auto str = StringUtils::toWString(std::string(rx.data()));
+					auto str = std::string(rx.data());
 					std::erase(str, L'\r');
 
-					Theme::fontBig.wrap(
+					Text::wrap(
+						&Theme::fontBig,
 						str,
 						1,
 						width,
-						[&renderLine](const std::wstring_view line, uint16_t) {
+						[&renderLine](const std::string_view line, uint16_t) {
 							renderLine(line);
 						}
 					);
@@ -50,13 +50,13 @@ namespace pizda {
 				break;
 			}
 			default: {
-				renderLine(std::format(L"LAT: {:.5f} deg", toDegrees(rc.ahrs.getLatitudeRad())));
-				renderLine(std::format(L"LON: {:.5f} deg", toDegrees(rc.ahrs.getLongitudeRad())));
-				renderLine(std::format(L"ALT: {:.2f} m", rc.ahrs.getAltitudeM()));
-				renderLine(std::format(L"CRS: {:.2f} deg", rc.ahrs.getCourseDeg()));
-				renderLine(std::format(L"SPD: {:.2f} mps", rc.ahrs.getSpeedMps()));
-				renderLine(std::format(L"NAV: {:.2f} deg", rc.waypoint1BearingDeg));
-				renderLine(std::format(L"BRG: {:.2f} deg", rc.waypoint2BearingDeg));
+				renderLine(std::format("LAT: {:.5f} deg", Math::toDegrees(rc.ahrs.getLatitudeRad())));
+				renderLine(std::format("LON: {:.5f} deg", Math::toDegrees(rc.ahrs.getLongitudeRad())));
+				renderLine(std::format("ALT: {:.2f} m", rc.ahrs.getAltitudeM()));
+				renderLine(std::format("CRS: {:.2f} deg", rc.ahrs.getCourseDeg()));
+				renderLine(std::format("SPD: {:.2f} mps", rc.ahrs.getSpeedMps()));
+				renderLine(std::format("NAV: {:.2f} deg", rc.waypoint1BearingDeg));
+				renderLine(std::format("BRG: {:.2f} deg", rc.waypoint2BearingDeg));
 
 				break;
 			}

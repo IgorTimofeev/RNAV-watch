@@ -4,56 +4,56 @@
 
 namespace pizda {
 	MCPPage::MCPPage() {
-		title.setText(L"PFD settings");
+		title.setText("PFD settings");
 
 		auto& rc = RC::getInstance();
 
 		// Speed
-		speedItem.setTitle(L"Speed: ");
+		speedItem.setTitle("Speed: ");
 		speedItem.setValue(rc.settings.PFD.speedKt);
 
 		speedItem.setOnInput([&rc, this] {
 			rc.settings.PFD.speedKt = speedItem.getValue();
-			rc.settings.PFD.scheduleWrite();
+			rc.settings.PFD.writeLater();
 		});
 
 		menu.addItem(&speedItem);
 
 		// Altitude
-		altitudeItem.setTitle(L"Altitude: ");
+		altitudeItem.setTitle("Altitude: ");
 		altitudeItem.setValue(rc.settings.PFD.altitudeFt);
 
 		altitudeItem.setOnInput([&rc, this] {
 			rc.settings.PFD.altitudeFt = altitudeItem.getValue();
-			rc.settings.PFD.scheduleWrite();
+			rc.settings.PFD.writeLater();
 		});
 
 		menu.addItem(&altitudeItem);
 
 		// Pressure
-		pressureItem.setTitle(L"Baro: ");
+		pressureItem.setTitle("Baro: ");
 		pressureItem.setValue(rc.settings.PFD.pressureHPA);
 
 		pressureItem.setOnInput([&rc, this] {
 			rc.settings.PFD.pressureHPA = pressureItem.getValue();
-			rc.settings.PFD.scheduleWrite();
+			rc.settings.PFD.writeLater();
 		});
 
 		menu.addItem(&pressureItem);
 
 		// Minimums
-		minimumsItem.setTitle(L"Minimums: ");
+		minimumsItem.setTitle("Minimums: ");
 		minimumsItem.setValue(rc.settings.PFD.minimumsFt);
 
 		minimumsItem.setOnInput([&rc, this] {
 			rc.settings.PFD.minimumsFt = minimumsItem.getValue();
-			rc.settings.PFD.scheduleWrite();
+			rc.settings.PFD.writeLater();
 		});
 
 		menu.addItem(&minimumsItem);
 
 		// Performance profile
-		performanceProfileMenuItem.setTitle(L"Perf profile");
+		performanceProfileMenuItem.setTitle("Perf profile");
 		performanceProfileMenuItem.setRoute(&Routes::performanceProfile);
 		menu.addItem(&performanceProfileMenuItem);
 

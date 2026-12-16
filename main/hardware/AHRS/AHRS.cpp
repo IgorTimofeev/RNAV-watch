@@ -216,15 +216,15 @@ namespace pizda {
 		// Satellite count is enough for data processing
 		if (getSatellitesCount() >= 3) {
 			// Location, copying raw values from GNSS module
-			latitudeRad = toRadians(gps.location.lat());
-			longitudeRad = toRadians(gps.location.lng());
+			latitudeRad = Math::toRadians(gps.location.lat());
+			longitudeRad = Math::toRadians(gps.location.lng());
 
 			// Simulation
 			if (isSimulationMode()) {
 				// Lat/lon
 				// distance - 10 sec
 				// x - deltaTime
-				const auto factor = deltaTimeUsF / simulationLatLonInterval * static_cast<float>(random(80, 100)) / 100.f;
+				const auto factor = deltaTimeUsF / simulationLatLonInterval * static_cast<float>(Math::random(80, 100)) / 100.f;
 				simulationLatRad += (simulationLatLonRev ? simulationLatRadFrom - simulationLatRadTo : simulationLatRadTo - simulationLatRadFrom) * factor;
 				simulationLonRad += (simulationLatLonRev ? simulationLonRadFrom - simulationLonRadTo : simulationLonRadTo - simulationLonRadFrom) * factor;
 
@@ -233,7 +233,7 @@ namespace pizda {
 				}
 
 				// Altitude
-				simulationAltitude += static_cast<float>(random(
+				simulationAltitude += static_cast<float>(Math::random(
 					static_cast<int32_t>(Units::convertDistance(6, DistanceUnit::foot, DistanceUnit::meter)),
 					static_cast<int32_t>(Units::convertDistance(12, DistanceUnit::foot, DistanceUnit::meter))
 				));
@@ -266,7 +266,7 @@ namespace pizda {
 			}
 			else {
 				// Distance between 2 lat/lon samples
-				const auto dataSamplingDistanceM = GeographicCoordinates::getDistance(
+				const auto dataSamplingDistanceM = GeoCoordinates::getDistance(
 					dataSamplingPrevLatRad,
 					dataSamplingPrevLonRad,
 					getLatitudeRad(),
@@ -289,7 +289,7 @@ namespace pizda {
 					speedTrendOldSpeedMps = getSpeedMps();
 
 					// Course
-					course = normalizeAngle360(toDegrees(GeographicCoordinates::getBearing(
+					course = Math::normalizeAngleDeg360(Math::toDegrees(GeoCoordinates::getBearing(
 						dataSamplingPrevLatRad,
 						dataSamplingPrevLonRad,
 						getLatitudeRad(),
@@ -313,14 +313,14 @@ namespace pizda {
 			oldAltitudeM = getAltitudeM();
 
 			// Waypoint 1
-			waypoint1BearingDeg = normalizeAngle360(toDegrees(GeographicCoordinates::getBearing(
+			waypoint1BearingDeg = Math::normalizeAngleDeg360(Math::toDegrees(GeoCoordinates::getBearing(
 				getLatitudeRad(),
 				getLongitudeRad(),
 				navWaypoint.coordinates.getLatitude(),
 				navWaypoint.coordinates.getLongitude()
 			)));
 
-			waypoint1DistanceM = GeographicCoordinates::getDistance(
+			waypoint1DistanceM = GeoCoordinates::getDistance(
 				getLatitudeRad(),
 				getLongitudeRad(),
 				navWaypoint.coordinates.getLatitude(),
@@ -330,7 +330,7 @@ namespace pizda {
 			waypoint1ETESec = speedMps > 0 ? static_cast<uint32_t>(waypoint1DistanceM / speedMps) : 0;
 
 			// Waypoint 2
-			waypoint2BearingDeg = normalizeAngle360(toDegrees(GeographicCoordinates::getBearing(
+			waypoint2BearingDeg = Math::normalizeAngleDeg360(Math::toDegrees(GeoCoordinates::getBearing(
 				getLatitudeRad(),
 				getLongitudeRad(),
 				bearingWaypoint.coordinates.getLatitude(),
@@ -347,7 +347,7 @@ namespace pizda {
 		// ESP_LOGI("AHRS", "---------------- Processed data ----------------");
 		// ESP_LOGI("AHRS", "Sat / HDOP: %lu, %lf", getSatellites(), getHDOP());
 		// ESP_LOGI("AHRS", "Date / time: %d.%d.%d %d:%d:%d", getDateDay(), getDateMonth(), getDateYear(), getTimeHours(), getTimeMinutes(), getTimeSeconds());
-		// ESP_LOGI("AHRS", "Lat / lon / alt: %f deg, %f deg, %f m", toDegrees(getLatitudeRad()), toDegrees(getLongitudeRad()), getAltitudeM());
+		// ESP_LOGI("AHRS", "Lat / lon / alt: %f deg, %f deg, %f m", Math::toDegrees(getLatitudeRad()), Math::toDegrees(getLongitudeRad()), getAltitudeM());
 		// ESP_LOGI("AHRS", "Speed / Course: %f mps, %f deg", getSpeedMps(), getCourseDeg());
 
 		tickTime = esp_timer_get_time();

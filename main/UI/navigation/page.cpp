@@ -2,7 +2,7 @@
 
 namespace pizda {
 	Page::Page() {
-		rows.setSpacing(10);
+		rows.setGap(10);
 		rows.setAlignment(Alignment::center);
 
 		title.setHorizontalAlignment(Alignment::center);

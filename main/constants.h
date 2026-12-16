@@ -4,6 +4,7 @@
 #include "cstdint"
 #include "esp_adc/adc_oneshot.h"
 #include "driver/uart.h"
+#include "driver/gpio.h"
 
 namespace pizda {
 	class constants {

@@ -6,35 +6,35 @@
 
 namespace pizda {
 	MainMenuPage::MainMenuPage() {
-		title.setText(L"Main menu");
+		title.setText("Main menu");
 
 		// Face
-		faceItem.setTitle(L"Display");
+		faceItem.setTitle("Display");
 		faceItem.setRoute(&Routes::face);
 		menu.addItem(&faceItem);
 
 		// Waypoints
-		waypointsItem.setTitle(L"Waypoints");
+		waypointsItem.setTitle("Waypoints");
 		waypointsItem.setRoute(&Routes::waypoints);
 		menu.addItem(&waypointsItem);
 
 		// MCP
-		MCPItem.setTitle(L"MCP");
+		MCPItem.setTitle("MCP");
 		MCPItem.setRoute(&Routes::MCP);
 		menu.addItem(&MCPItem);
 
 		// AHRS
-		AHRSSettingsItem.setTitle(L"AHRS");
+		AHRSSettingsItem.setTitle("AHRS");
 		AHRSSettingsItem.setRoute(&Routes::AHRSSettings);
 		menu.addItem(&AHRSSettingsItem);
 
 		// Theme
-		themeItem.setTitle(L"Theme");
+		themeItem.setTitle("Theme");
 		themeItem.setRoute(&Routes::themeSettings);
 		menu.addItem(&themeItem);
 
 		// Sleep
-		sleepItem.setTitle(L"Sleep");
+		sleepItem.setTitle("Sleep");
 		sleepItem.setDefaultTitleColor(&Theme::speedBarRed);
 		sleepItem.setActiveBackgroundColor(&Theme::speedBarRed);
 		sleepItem.setActiveTitleColor(&Theme::bg1);

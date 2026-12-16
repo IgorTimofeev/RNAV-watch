@@ -12,20 +12,20 @@ namespace pizda {
 		title.setText(waypoint.name);
 
 		// Nav
-		navItem.setTitle(L"As destination");
+		navItem.setTitle("As destination");
 
 		navItem.setOnPress([&rc, waypointIndex, &waypoint] {
 			rc.settings.nav.waypoint1Index = waypointIndex;
 
 			// Setting wpt crs to brg
-			rc.settings.nav.waypoint1CourseDeg = static_cast<uint16_t>(normalizeAngle360(toDegrees(GeographicCoordinates::getBearing(
+			rc.settings.nav.waypoint1CourseDeg = static_cast<uint16_t>(Math::normalizeAngleDeg360(Math::toDegrees(GeoCoordinates::getBearing(
 				rc.ahrs.getLatitudeRad(),
 				rc.ahrs.getLongitudeRad(),
 				waypoint.coordinates.getLatitude(),
 				waypoint.coordinates.getLongitude()
 			))));
 
-			rc.settings.nav.scheduleWrite();
+			rc.settings.nav.writeLater();
 
 			rc.setFaceRouteFromSettings();
 		});
@@ -33,11 +33,11 @@ namespace pizda {
 		menu.addItem(&navItem);
 
 		// Bearing
-		bearingItem.setTitle(L"As bearing");
+		bearingItem.setTitle("As bearing");
 
 		bearingItem.setOnPress([&rc, waypointIndex] {
 			rc.settings.nav.waypoint2Index = waypointIndex;
-			rc.settings.nav.scheduleWrite();
+			rc.settings.nav.writeLater();
 
 			rc.setFaceRouteFromSettings();
 		});
@@ -45,7 +45,7 @@ namespace pizda {
 		menu.addItem(&bearingItem);
 
 		// Edit
-		editItem.setTitle(L"Edit");
+		editItem.setTitle("Edit");
 
 		editItem.setOnPress([&rc, waypointIndex] {
 			WaypointEditPage::waypointIndex = waypointIndex;
@@ -57,7 +57,7 @@ namespace pizda {
 
 		// Delete
 		if (rc.settings.nav.waypoints.size() > 1) {
-			deleteItem.setTitle(L"Delete");
+			deleteItem.setTitle("Delete");
 			deleteItem.setActiveBackgroundColor(&Theme::red);
 			deleteItem.setDefaultTitleColor(&Theme::red);
 			deleteItem.setActiveTitleColor(&Theme::bg1);
@@ -70,7 +70,7 @@ namespace pizda {
 					rc.settings.nav.waypoint2Index = 0;
 
 				rc.settings.nav.waypoints.erase(rc.settings.nav.waypoints.begin() + waypointIndex);
-				rc.settings.nav.scheduleWrite();
+				rc.settings.nav.writeLater();
 
 				rc.setRoute(&Routes::waypoints);
 			});

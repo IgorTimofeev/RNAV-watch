@@ -16,7 +16,7 @@ namespace pizda {
 		return lastWaypointIndex;
 	}
 
-	void WaypointMenuItem::onRender(Renderer* renderer, const Bounds& bounds) {
+	void WaypointMenuItem::onRender(Renderer* renderer, const Rectangle& bounds) {
 		const auto& rc = RC::getInstance();
 
 		renderSelectionBackground(renderer, bounds);
@@ -36,7 +36,7 @@ namespace pizda {
 	}
 
 	WaypointsPage::WaypointsPage() {
-		title.setText(L"Waypoints");
+		title.setText("Waypoints");
 
 		auto& rc = RC::getInstance();
 
@@ -50,7 +50,7 @@ namespace pizda {
 
 		// Add
 		createItem.setSecondaryColors();
-		createItem.setTitle(L"Create");
+		createItem.setTitle("Create");
 
 		createItem.setOnPress([&rc] {
 			WaypointEditPage::waypointIndex = -1;

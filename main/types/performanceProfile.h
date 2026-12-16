@@ -1,6 +1,6 @@
 #pragma once
 
-#include <YOBA/main.h>
+#include <YOBA/Core.hpp>
 #include "UI/theme.h"
 
 namespace pizda {
@@ -15,7 +15,7 @@ namespace pizda {
 
 	class SpeedBug {
 		public:
-			std::wstring name;
+			std::string name;
 			float speed;
 	};
 
@@ -52,7 +52,7 @@ namespace pizda {
 				// Speeed
 				speed.step = 1;
 				speed.stepBig = 2;
-				speed.radPerUnit = toRadians(10.0f);
+				speed.radPerUnit = Math::toRadians(10.0f);
 
 				speed.bars.clear();
 				speed.bars.push_back(SpeedBar { 0, 9, &Theme::speedBarGreen });
@@ -60,12 +60,12 @@ namespace pizda {
 				speed.bars.push_back(SpeedBar { 13, 40, &Theme::speedBarRed });
 
 				speed.bugs.clear();
-				speed.bugs.push_back(SpeedBug { L"Opt", 3 });
+				speed.bugs.push_back(SpeedBug { "Opt", 3 });
 
 				// Altitude
 				altitude.step = 10;
 				altitude.stepBig = 50;
-				altitude.radPerUnit = toRadians(0.5f);
+				altitude.radPerUnit = Math::toRadians(0.5f);
 
 				// AHRS
 				AHRS.dataSamplingDistanceM = 15;
@@ -76,7 +76,7 @@ namespace pizda {
 				// Speed
 				speed.step = 1;
 				speed.stepBig = 5;
-				speed.radPerUnit = toRadians(4.0f);
+				speed.radPerUnit = Math::toRadians(4.0f);
 
 				speed.bars.clear();
 				speed.bars.push_back(SpeedBar { 0, 5, &Theme::speedBarWhite });
@@ -85,12 +85,12 @@ namespace pizda {
 				speed.bars.push_back(SpeedBar { 18, 40, &Theme::speedBarRed });
 
 				speed.bugs.clear();
-				speed.bugs.push_back(SpeedBug { L"Opt", 13 });
+				speed.bugs.push_back(SpeedBug { "Opt", 13 });
 
 				// Altitude
 				altitude.step = 10;
 				altitude.stepBig = 50;
-				altitude.radPerUnit = toRadians(0.5f);
+				altitude.radPerUnit = Math::toRadians(0.5f);
 
 				// AHRS
 				AHRS.dataSamplingDistanceM = 20;
@@ -101,7 +101,7 @@ namespace pizda {
 				// Speed
 				speed.step = 5;
 				speed.stepBig = 10;
-				speed.radPerUnit = toRadians(1.6f);
+				speed.radPerUnit = Math::toRadians(1.6f);
 
 				speed.bars.clear();
 				speed.bars.push_back(SpeedBar { 0, 49, &Theme::speedBarRed });
@@ -111,14 +111,14 @@ namespace pizda {
 				speed.bars.push_back(SpeedBar { 190, 300, &Theme::speedBarRed });
 
 				speed.bugs.clear();
-				speed.bugs.push_back(SpeedBug { L"G", 76 });
-				speed.bugs.push_back(SpeedBug { L"Y", 68 });
-				speed.bugs.push_back(SpeedBug { L"R", 59 });
+				speed.bugs.push_back(SpeedBug { "G", 76 });
+				speed.bugs.push_back(SpeedBug { "Y", 68 });
+				speed.bugs.push_back(SpeedBug { "R", 59 });
 
 				// Altitude
 				altitude.step = 50;
 				altitude.stepBig = 100;
-				altitude.radPerUnit = toRadians(0.15f);
+				altitude.radPerUnit = Math::toRadians(0.15f);
 
 				// AHRS
 				AHRS.dataSamplingDistanceM = 20;

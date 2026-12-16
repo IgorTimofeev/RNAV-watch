@@ -1,7 +1,7 @@
 #pragma once
 
-#include <YOBA/main.h>
-#include <YOBA/UI.h>
+#include <YOBA/Core.hpp>
+#include <YOBA/UI.hpp>
 
 #include "hardware/korryButton.h"
 
@@ -12,25 +12,25 @@ namespace pizda {
 
 	class WatchKeyboardButton : public Control {
 		public:
-			explicit WatchKeyboardButton(wchar_t text);
+			explicit WatchKeyboardButton(char text);
 
 		protected:
-			void onRender(Renderer* renderer, const Bounds& bounds) override;
+			void onRender(Renderer* renderer, const Rectangle& bounds) override;
 			void onEvent(Event* event) override;
 			virtual void onPressed() = 0;
 
 			WatchKeyboard* getKeyboard() const;
 
 		public:
-			wchar_t getText() const;
+			char getText() const;
 
 		private:
-			wchar_t text;
+			char text;
 	};
 
 	class TextWatchKeyboardButton : public WatchKeyboardButton {
 		public:
-			explicit TextWatchKeyboardButton(wchar_t text);
+			explicit TextWatchKeyboardButton(char text);
 
 			void onPressed() override;
 	};
@@ -65,8 +65,8 @@ namespace pizda {
 			explicit WatchKeyboard();
 			~WatchKeyboard() override;
 
-			std::wstring_view getText() const;
-			void setText(const std::wstring_view& value);
+			std::string_view getText() const;
+			void setText(const std::string_view& value);
 
 			static WatchKeyboard* show();
 			static void hide();
@@ -74,7 +74,7 @@ namespace pizda {
 			void setAZLayout();
 			void setIntLayout(bool allowNegative = true);
 			void setFloatLayout(bool allowNegative = true);
-			void setOnInputFinished(const std::function<void(const std::wstring_view&)>& value);
+			void setOnInputFinished(const std::function<void(const std::string_view&)>& value);
 
 		protected:
 			void onEventBeforeChildren(Event* event) override;
@@ -82,24 +82,27 @@ namespace pizda {
 		private:
 			static WatchKeyboard* instance;
 
-			std::function<void(const std::wstring_view&)> onInputFinished = nullptr;
+			std::function<void(const std::string_view&)> onInputFinished = nullptr;
 
-			DitheredRectangle ditheredRectangle {};
-
+			OverlayShape overlay {};
 			Layout valueLayout {};
-			Rectangle valueBackgroundRect {};
-			Text valueText {};
+			RectangularShape valueBackgroundRect {};
+
+			MarginTransform valueTextTransform {};
+			TextView valueText {};
 
 			Layout buttonsLayout {};
-			Rectangle buttonsBackgroundRect {};
+			RectangularShape buttonsBackgroundRect {};
+
+			MarginTransform buttonsRowsTransform {};
 			StackLayout buttonsRows {};
 
 			WatchKeyboardButtonsRow* addButtonsRow();
 			WatchKeyboardButtonsRow* addButtonsRow(const std::initializer_list<WatchKeyboardButton*>& buttons);
-			WatchKeyboardButtonsRow* addButtonsRow(const std::initializer_list<wchar_t>& buttons);
+			WatchKeyboardButtonsRow* addButtonsRow(const std::initializer_list<char>& buttons);
 
 			void focusLast() const;
-			void onInput(wchar_t ch);
+			void onInput(char ch);
 			void onBackspace();
 			void onEnter() const;
 	};

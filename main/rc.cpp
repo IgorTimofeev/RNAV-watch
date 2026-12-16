@@ -1,8 +1,9 @@
 #include <rc.h>
 
-#include "resources/images.h"
+#include <Units.hpp>
+
+#include "Resources/Images.hpp"
 #include "utils/lowPassFilter.h"
-#include <YOBAUnits.h>
 #include <esp_sleep.h>
 
 namespace pizda {
@@ -19,19 +20,34 @@ namespace pizda {
 		SPIBusSetup();
 
 		// Display
-		display.setup();
+		displayInterface.setup(
+			constants::spi::mosi,
+			constants::spi::sck,
+			constants::screen::slaveSelect,
+			constants::screen::dataCommand,
+
+			constants::screen::reset,
+			constants::screen::frequency
+		);
+
+		display.setup(
+			&displayInterface,
+			Size(240, 240),
+			Rotation::none,
+			ColorModel::RGB565
+		);
+
 		renderer.setTarget(&display);
 
 		// Rendering splash screen
 		renderer.clear(&Theme::bg1);
-		renderer.renderImage(Point(), &resources::Images::splashScreen);
+		renderer.putImage(Rectangle(display.getSize()), &Images::splashScreen);
 		renderer.flush();
 
 		// Turning display on
 		display.turnOn();
 
 		// Settings
-		NVSSettings::setup();
 		settings.readAll();
 
 		// Buttons
@@ -152,7 +168,7 @@ namespace pizda {
 			// Counter-clockwise
 			else if (targetCourseDeg > 270 && courseDeg < 90) {
 				LowPassFilter::apply(courseDeg, targetCourseDeg - 360, courseLPFFactor);
-				courseDeg = normalizeAngle360(courseDeg);
+				courseDeg = Math::normalizeAngleDeg360(courseDeg);
 			}
 			else {
 				LowPassFilter::apply(courseDeg, targetCourseDeg, courseLPFFactor);
@@ -167,7 +183,7 @@ namespace pizda {
 		LowPassFilter::apply(waypoint1BearingDeg, ahrs.getWaypoint1BearingDeg(), LPFFactor);
 		LowPassFilter::apply(waypoint2BearingDeg, ahrs.getWaypoint2BearingDeg(), LPFFactor);
 
-		// ESP_LOGI("CDI", "gps lat: %f, lon: %f", toDegrees(gps.getLatitudeRad()), toDegrees(gps.getLongitudeRad()));
+		// ESP_LOGI("CDI", "gps lat: %f, lon: %f", Math::toDegrees(gps.getLatitudeRad()), Math::toDegrees(gps.getLongitudeRad()));
 		// ESP_LOGI("CDI", "Bearing deg: %f", WPTBearingDeg);
 		// ESP_LOGI("CDI", "dist: %f", WPTDistanceM);
 		// ESP_LOGI("CDI", "WPTCourseDeviationDeg deg: %f", WPTCourseDeviationDeg);

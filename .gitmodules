@@ -1,9 +1,9 @@
+[submodule "components/ESP-IDF-NVS-extensions"]
+	path = components/ESP-IDF-NVS-extensions
+	url = https://github.com/IgorTimofeev/ESP-IDF-NVS-extensions.git
 [submodule "components/YOBA"]
 	path = components/YOBA
 	url = https://github.com/IgorTimofeev/YOBA.git
-[submodule "components/YOBAUnits"]
-	path = components/YOBAUnits
-	url = https://github.com/IgorTimofeev/YOBAUnits.git
-[submodule "components/YOBANVS"]
-	path = components/YOBANVS
-	url = https://github.com/IgorTimofeev/YOBANVS.git
+[submodule "components/CPP-units-of-measurement"]
+	path = components/CPP-units-of-measurement
+	url = https://github.com/IgorTimofeev/CPP-units-of-measurement.git
