@@ -4,7 +4,7 @@
 
 namespace pizda {
 	MCPPage::MCPPage() {
-		title.setText("PFD settings");
+		title.setText("MCP");
 
 		auto& rc = RC::getInstance();
 

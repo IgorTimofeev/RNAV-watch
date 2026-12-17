@@ -80,7 +80,7 @@ namespace pizda {
 
 		// Back
 		backItem.setBackStyle();
-		backItem.setRoute(&Routes::mainMenu);
+		backItem.setRoute(&Routes::waypoints);
 		menu.addItem(&backItem);
 
 		menu.setSelectedIndex(0);

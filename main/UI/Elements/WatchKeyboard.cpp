@@ -153,7 +153,7 @@ namespace pizda {
 		row->addButton(new BackspaceWatchKeyboardButton());
 		row->addButton(new EnterWatchKeyboardButton());
 
-		buttonsRowsTransform.setMargin(Margin(0, 8, 0, 8));
+		buttonsRowsTransform.setMargin(Margin(0, 8, 0, 20));
 		buttonsRows.setLayoutTransform(&buttonsRowsTransform);
 
 		focusLast();
@@ -164,7 +164,7 @@ namespace pizda {
 
 		const auto row = addButtonsRow();
 
-		row->addButton(new TextWatchKeyboardButton(L'-'));
+		row->addButton(new TextWatchKeyboardButton(L'.'));
 
 		if (allowNegative)
 			row->addButton(new TextWatchKeyboardButton(L'-'));
