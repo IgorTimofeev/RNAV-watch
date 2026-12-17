@@ -93,7 +93,7 @@ namespace pizda {
 
 			static void renderTrendArrow(Renderer* renderer, const Point& center, float trend, float radPerTrendUnit, float offsetRad);
 			static void renderUnderlayText(Renderer* renderer, int32_t x, int32_t y, const Color* color, std::string_view text);
-			static void renderSpeedBars(Renderer* renderer, const Point& center, float value);
+			static void renderSpeedBars(Renderer* renderer, const Point& center, float speed);
 			static void renderSpeedValue(Renderer* renderer, const Rectangle& sidebarBounds, const Point& center, float value);
 			static void renderSpeedUnderlayText(Renderer* renderer, const Rectangle& sidebarBounds);
 			static void renderSpeedTrendArrow(Renderer* renderer, const Point& center);

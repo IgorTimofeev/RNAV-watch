@@ -18,3 +18,5 @@ idf_component_register(
   		CPP-EMA-filter
 		ESP-IDF-NVS-extensions
 )
+
+component_compile_options("-frtti")

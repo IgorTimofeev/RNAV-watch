@@ -4,6 +4,7 @@
 #include <EMAFilter.hpp>
 
 #include <esp_sleep.h>
+#include <format>
 
 #include "Resources/Images.hpp"
 
@@ -16,19 +17,21 @@ namespace pizda {
 		return instance;
 	}
 
-	void RC::setup() {
-		// SPI comes first to render splash screen on boot
+	void RC::start() {
+		// SPI comes first
 		SPIBusSetup();
 
 		// Display
 		displayInterface.setup(
-			Config::SPI::mosi,
-			Config::SPI::sck,
-			Config::Display::slaveSelect,
-			Config::Display::dataCommand,
+			Config::SPI::MOSI,
+			Config::SPI::SCK,
+			Config::display::SS,
+			Config::display::DC,
+			Config::display::RST,
 
-			Config::Display::reset,
-			Config::Display::frequency
+			Config::SPI::hostDevice,
+			Config::display::SPIMode,
+			Config::display::SPIFrequencyHz
 		);
 
 		display.setup(
@@ -38,6 +41,7 @@ namespace pizda {
 			ColorModel::RGB565
 		);
 
+		renderer.setup();
 		renderer.setTarget(&display);
 
 		// Rendering splash screen
@@ -77,21 +81,25 @@ namespace pizda {
 
 		// This shit is blazingly 🔥 fast 🚀, so letting user enjoy logo for a few moments
 		vTaskDelay(pdMS_TO_TICKS(1000));
-	}
 
-	void RC::tick() {
-		const auto tickTime = esp_timer_get_time();
+		while (true) {
+			const auto time = esp_timer_get_time();
 
-		computeStuff();
+			interpolateData();
 
-		application.tick();
-		application.render();
+			application.tick();
+			application.updateLayout();
+			application.render();
 
-		// Skipping remaining tick time if any
-		const auto deltaTime = esp_timer_get_time() - tickTime;
+			// Skipping remaining tick time if any
+			const auto deltaTime = esp_timer_get_time() - time;
 
-		if (deltaTime < mainTickInterval)
-			vTaskDelay(pdMS_TO_TICKS((mainTickInterval - deltaTime) / 1000));
+			vTaskDelay(
+				deltaTime < mainTickInterval
+				? pdMS_TO_TICKS((mainTickInterval - deltaTime) / 1000)
+				: 1
+			);
+		}
 	}
 
 	void RC::updateThemeFromSettings() const {
@@ -99,6 +107,7 @@ namespace pizda {
 			case SettingsInterfaceTheme::dark:
 				Theme::setDark();
 				break;
+
 			default:
 				Theme::setBright();
 				break;
@@ -134,78 +143,68 @@ namespace pizda {
 		application += selectedPage;
 	}
 
-	void RC::computeStuff() {
-		const auto deltaTime = static_cast<float>(esp_timer_get_time() - computingPrimaryTickTime);
-
-		if (deltaTime < computePrimaryTickInterval)
-			return;
-
-
-		// Low pass
-
-		// factorPerSecond -> 1'000'000 us
-		// factorPerTick -> deltaTime us
-		//
-		// factorPerTick = factorPerSecond * deltaTime / 1'000'000
+	void RC::interpolateData() {
+		const auto deltaTimeUs = esp_timer_get_time() - dataInterpolationTime;
 
 		// Normal
-		float LPFFactor = deltaTime / 1'000'000.f;
+		float EMAFilterFactor = EMAFilter::getDeltaTimeUsFactor(0.8f, deltaTimeUs);
 
 		const auto isAHRSAligned = ahrs.getState() == AHRSState::aligned;
 
-		EMAFilter::apply(speedKt, isAHRSAligned ? Units::convertSpeed(ahrs.getSpeedMps(), SpeedUnit::meterPerSecond, SpeedUnit::knot) : 0, LPFFactor);
-		EMAFilter::apply(altitudeFt, isAHRSAligned ? Units::convertDistance(ahrs.getAltitudeM(), DistanceUnit::meter, DistanceUnit::foot) : 0, LPFFactor);
+		speedKt = EMAFilter::apply(speedKt, isAHRSAligned ? Units::convertSpeed(ahrs.getSpeedMps(), SpeedUnit::meterPerSecond, SpeedUnit::knot) : 0, EMAFilterFactor);
+		altitudeFt = EMAFilter::apply(altitudeFt, isAHRSAligned ? Units::convertDistance(ahrs.getAltitudeM(), DistanceUnit::meter, DistanceUnit::foot) : 0, EMAFilterFactor);
 
 		// Course
 		if (speedKt > 2) {
 			const auto targetCourseDeg = ahrs.getCourseDeg();
-			const auto courseLPFFactor = deltaTime / 1'000'000.f;
+			const auto courseLPFFactor = EMAFilter::getDeltaTimeUsFactor(1.0f, deltaTimeUs);
 
 			// Clockwise
 			if (courseDeg > 270 && targetCourseDeg < 90) {
 				courseDeg = courseDeg - 360;
-				EMAFilter::apply(courseDeg, targetCourseDeg, courseLPFFactor);
+				courseDeg = EMAFilter::apply(courseDeg, targetCourseDeg, courseLPFFactor);
 			}
 			// Counter-clockwise
 			else if (targetCourseDeg > 270 && courseDeg < 90) {
-				EMAFilter::apply(courseDeg, targetCourseDeg - 360, courseLPFFactor);
+				courseDeg = EMAFilter::apply(courseDeg, targetCourseDeg - 360, courseLPFFactor);
 				courseDeg = Math::normalizeAngleDeg360(courseDeg);
 			}
 			else {
-				EMAFilter::apply(courseDeg, targetCourseDeg, courseLPFFactor);
+				courseDeg = EMAFilter::apply(courseDeg, targetCourseDeg, courseLPFFactor);
 			}
 		}
 
 		// Slow
-		LPFFactor = deltaTime / 2'000'000.f;
-		EMAFilter::apply(speedTrendKt, isAHRSAligned ? Units::convertSpeed(ahrs.getSpeedTrendMps(), SpeedUnit::meterPerSecond, SpeedUnit::knot) : 0, LPFFactor);
-		EMAFilter::apply(altitudeTrendFt, isAHRSAligned ? Units::convertDistance(ahrs.getAltitudeTrendM(), DistanceUnit::meter, DistanceUnit::foot) : 0, LPFFactor);
+		EMAFilterFactor = EMAFilter::getDeltaTimeUsFactor(0.5f, deltaTimeUs);
 
-		EMAFilter::apply(waypoint1BearingDeg, ahrs.getWaypoint1BearingDeg(), LPFFactor);
-		EMAFilter::apply(waypoint2BearingDeg, ahrs.getWaypoint2BearingDeg(), LPFFactor);
+		speedTrendKt = EMAFilter::apply(speedTrendKt, isAHRSAligned ? Units::convertSpeed(ahrs.getSpeedTrendMps(), SpeedUnit::meterPerSecond, SpeedUnit::knot) : 0, EMAFilterFactor);
+		altitudeTrendFt = EMAFilter::apply(altitudeTrendFt, isAHRSAligned ? Units::convertDistance(ahrs.getAltitudeTrendM(), DistanceUnit::meter, DistanceUnit::foot) : 0, EMAFilterFactor);
+
+		waypoint1BearingDeg = EMAFilter::apply(waypoint1BearingDeg, ahrs.getWaypoint1BearingDeg(), EMAFilterFactor);
+		waypoint2BearingDeg = EMAFilter::apply(waypoint2BearingDeg, ahrs.getWaypoint2BearingDeg(), EMAFilterFactor);
 
 		// ESP_LOGI("CDI", "gps lat: %f, lon: %f", Math::toDegrees(gps.getLatitudeRad()), Math::toDegrees(gps.getLongitudeRad()));
 		// ESP_LOGI("CDI", "Bearing deg: %f", WPTBearingDeg);
 		// ESP_LOGI("CDI", "dist: %f", WPTDistanceM);
 		// ESP_LOGI("CDI", "WPTCourseDeviationDeg deg: %f", WPTCourseDeviationDeg);
 
-		computingPrimaryTickTime = esp_timer_get_time() + computePrimaryTickInterval;
+		dataInterpolationTime = esp_timer_get_time();
 	}
 
 	void RC::SPIBusSetup() const {
 		spi_bus_config_t busConfig {};
-		busConfig.mosi_io_num = Config::SPI::mosi;
-		busConfig.miso_io_num = Config::SPI::miso;
-		busConfig.sclk_io_num = Config::SPI::sck;
+		busConfig.mosi_io_num = Config::SPI::MOSI;
+		busConfig.miso_io_num = Config::SPI::MISO;
+		busConfig.sclk_io_num = Config::SPI::SCK;
 		busConfig.quadwp_io_num = -1;
 		busConfig.quadhd_io_num = -1;
 		busConfig.max_transfer_sz = static_cast<int32_t>(display.getSize().getSquare()) * 2;
 
-		ESP_ERROR_CHECK(spi_bus_initialize(SPI2_HOST, &busConfig, SPI_DMA_CH_AUTO));
+		ESP_ERROR_CHECK(spi_bus_initialize(Config::SPI::hostDevice, &busConfig, SPI_DMA_CH_AUTO));
 	}
 
 	void RC::sleepSetup() {
-		ESP_ERROR_CHECK(gpio_wakeup_enable(Config::Buttons::middle, GPIO_INTR_LOW_LEVEL));
+		ESP_ERROR_CHECK(gpio_wakeup_enable(Config::buttons::middle, GPIO_INTR_LOW_LEVEL));
 		ESP_ERROR_CHECK(esp_sleep_enable_gpio_wakeup());
 	}
 

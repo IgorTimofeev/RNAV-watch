@@ -51,7 +51,7 @@ namespace pizda {
 			static RGB565Color speedBarYellow;
 			static RGB565Color speedBarRed;
 
-			constexpr static Unscii16Font fontBig {};
+			constexpr static PIXY10Font fontBig {};
 			constexpr static PIXY10Font fontNormal {};
 			constexpr static Vaticanus8Font fontSmall {};
 

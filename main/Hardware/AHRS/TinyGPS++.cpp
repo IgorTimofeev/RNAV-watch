@@ -30,21 +30,15 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #include <cstdint>
 #include <cmath>
 
+#include <esp_timer.h>
+
 #define _RMCterm "RMC"
 #define _GGAterm "GGA"
 
-#if !defined(ARDUINO) && !defined(__AVR__)
-// Alternate implementation of millis() that relies on std
-unsigned long millis()
+unsigned long TinyGPSPlus::millis()
 {
-    static auto start_time = std::chrono::high_resolution_clock::now();
-
-    auto end_time = std::chrono::high_resolution_clock::now();
-    auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end_time - start_time);
-
-    return static_cast<unsigned long>(duration.count());
+    return static_cast<unsigned long>(esp_timer_get_time() / 1'000);
 }
-#endif
 
 TinyGPSPlus::TinyGPSPlus()
   :  parity(0)
@@ -74,7 +68,8 @@ bool TinyGPSPlus::encode(char c)
   switch(c)
   {
   case ',': // term terminators
-    parity ^= (uint8_t)c;
+    parity ^= static_cast<uint8_t>(c);
+  	break;
   case '\r':
   case '\n':
   case '*':
@@ -366,7 +361,7 @@ void TinyGPSLocation::commit()
    rawLngData = rawNewLngData;
    fixQuality = newFixQuality;
    fixMode = newFixMode;
-   lastCommitTime = millis();
+   lastCommitTime = TinyGPSPlus::millis();
    valid = updated = true;
 }
 
@@ -397,14 +392,14 @@ double TinyGPSLocation::lng()
 void TinyGPSDate::commit()
 {
    date = newDate;
-   lastCommitTime = millis();
+   lastCommitTime = TinyGPSPlus::millis();
    valid = updated = true;
 }
 
 void TinyGPSTime::commit()
 {
    time = newTime;
-   lastCommitTime = millis();
+   lastCommitTime = TinyGPSPlus::millis();
    valid = updated = true;
 }
 
@@ -464,7 +459,7 @@ uint8_t TinyGPSTime::centisecond()
 void TinyGPSDecimal::commit()
 {
    val = newval;
-   lastCommitTime = millis();
+   lastCommitTime = TinyGPSPlus::millis();
    valid = updated = true;
 }
 
@@ -476,7 +471,7 @@ void TinyGPSDecimal::set(const char *term)
 void TinyGPSInteger::commit()
 {
    val = newval;
-   lastCommitTime = millis();
+   lastCommitTime = TinyGPSPlus::millis();
    valid = updated = true;
 }
 
@@ -506,7 +501,7 @@ void TinyGPSCustom::begin(TinyGPSPlus &gps, const char *_sentenceName, int _term
 void TinyGPSCustom::commit()
 {
    strcpy(this->buffer, this->stagingBuffer);
-   lastCommitTime = millis();
+   lastCommitTime = TinyGPSPlus::millis();
    valid = updated = true;
 }
 

@@ -11,6 +11,8 @@
 
 namespace pizda {
 	void PFDPage::onTick() {
+		Control::onTick();
+
 		invalidate();
 	}
 
@@ -18,31 +20,17 @@ namespace pizda {
 		if (std::abs(trend) <= 1)
 			return;
 
-		const auto angleRad = std::clamp(trend * radPerTrendUnit, Math::toRadians(-70.f), Math::toRadians(70.f));
-
-		auto angleFrom = offsetRad;
-		auto angleTo = offsetRad + angleRad;
-
-		while (angleFrom < 0)
-			angleFrom += std::numbers::pi_v<float> * 2;
-
-		while (angleTo < 0)
-			angleTo += std::numbers::pi_v<float> * 2;
-
-		if (std::abs(angleTo - angleFrom) > std::numbers::pi_v<float>) {
-			std::swap(angleFrom, angleTo);
-
-			if (angleTo == 0)
-				angleTo = Math::toRadians(359.99);
-		}
-
-		// ESP_LOGI("pizda", "angleRad: %f, angleFrom: %f, angleTo: %f", Math::toDegrees(angleRad), Math::toDegrees(angleFrom), Math::toDegrees(angleTo));
+		const auto arcMeasureRad = std::clamp(
+			trend * radPerTrendUnit,
+			Math::toRadians(-70.f),
+			Math::toRadians(70.f)
+		);
 
 		renderer->strokeArc(
 			center,
 			static_cast<uint16_t>(compassRadius + 2),
-			angleFrom,
-			angleTo,
+			offsetRad,
+			arcMeasureRad,
 			&Theme::green
 		);
 	}
@@ -134,7 +122,7 @@ namespace pizda {
 		}
 	}
 
-	void PFDPage::renderSpeedBars(Renderer* renderer, const Point& center, const float value) {
+	void PFDPage::renderSpeedBars(Renderer* renderer, const Point& center, const float speed) {
 		const auto& rc = RC::getInstance();
 
 		// Bars
@@ -142,22 +130,22 @@ namespace pizda {
 		constexpr static float minAngleRad = Math::toRadians(180 - diffAngleDeg);
 		constexpr static float maxAngleRad = Math::toRadians(180 + diffAngleDeg);
 
-		for (const auto& [from, to, color] : rc.performanceProfile.speed.bars) {
-			const auto radFrom = std::clamp(
-				std::numbers::pi_v<float> - (from - value) * rc.performanceProfile.speed.radPerUnit,
+		for (const auto& [basSpeedFrom, barSpeedTo, color] : rc.performanceProfile.speed.bars) {
+			const auto arcFromRad = std::clamp(
+				std::numbers::pi_v<float> - (basSpeedFrom - speed) * rc.performanceProfile.speed.radPerUnit,
 				minAngleRad,
 				maxAngleRad
 			);
 
-			const auto radTo = std::clamp(
-				std::numbers::pi_v<float> - (to - value) * rc.performanceProfile.speed.radPerUnit,
+			const auto arcToRad = std::clamp(
+				std::numbers::pi_v<float> - (barSpeedTo - speed) * rc.performanceProfile.speed.radPerUnit,
 				minAngleRad,
 				maxAngleRad
 			);
 
 			// ESP_LOGI("SPD BARS", "from: %f, to: %f", Math::toDegrees(radFrom), Math::toDegrees(radTo));
 
-			if (radFrom == radTo)
+			if (arcFromRad == arcToRad)
 				continue;
 
 			// Thicc bars
@@ -166,8 +154,8 @@ namespace pizda {
 				renderer->strokeArc(
 					center,
 					displayRadius - i,
-					radTo,
-					radFrom,
+					arcFromRad,
+					(arcToRad - arcFromRad),
 					color
 				);
 			}

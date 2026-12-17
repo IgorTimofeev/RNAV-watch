@@ -35,17 +35,17 @@ namespace pizda {
 
 			KorryButton buttonUp {
 				KorryButtonType::up,
-				Config::Buttons::up
+				Config::buttons::up
 			};
 
 			KorryButton buttonMiddle {
 				KorryButtonType::middle,
-				Config::Buttons::middle
+				Config::buttons::middle
 			};
 
 			KorryButton buttonDown {
 				KorryButtonType::down,
-				Config::Buttons::down
+				Config::buttons::down
 			};
 
 			Application application {};
@@ -65,8 +65,7 @@ namespace pizda {
 
 			static RC& getInstance();
 
-			void setup();
-			void tick();
+			void start();
 
 			const Route* getRoute() const;
 			void setRoute(const Route* route);
@@ -79,16 +78,14 @@ namespace pizda {
 		private:
 			RC() = default;
 
-			constexpr static uint32_t mainTickInterval = 1'000'000 / 30;
-			constexpr static uint32_t computePrimaryTickInterval = 1'000'000 / 30;
+			constexpr static uint32_t mainTickInterval = 1'000'000 / 60;
+			int64_t dataInterpolationTime = 0;
 
 			const Route* selectedRoute = nullptr;
 			Element* selectedPage = nullptr;
 
-			int64_t computingPrimaryTickTime = 0;
-
 			void SPIBusSetup() const;
 			static void sleepSetup();
-			void computeStuff();
+			void interpolateData();
 	};
 }
