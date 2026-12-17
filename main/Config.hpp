@@ -30,7 +30,7 @@ namespace pizda {
 			class display {
 				public:
 					constexpr static uint8_t SPIMode = 0;
-					constexpr static uint32_t SPIFrequencyHz = 60'000'000;
+					constexpr static uint32_t SPIFrequencyHz = 80'000'000;
 
 					constexpr static gpio_num_t SS = GPIO_NUM_8;
 					constexpr static gpio_num_t DC = GPIO_NUM_9;

@@ -9,7 +9,7 @@ namespace pizda {
 		title.setText("Main menu");
 
 		// Face
-		faceItem.setTitle("Display");
+		faceItem.setTitle("Face");
 		faceItem.setRoute(&Routes::face);
 		menu.addItem(&faceItem);
 

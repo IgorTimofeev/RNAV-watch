@@ -5,7 +5,7 @@
 
 namespace pizda {
 	FacePage::FacePage() {
-		title.setText("Theme");
+		title.setText("Face");
 
 		auto& rc = RC::getInstance();
 
